@@ -423,17 +423,18 @@
   @media(max-width:520px){.bars.wide .bar-row{grid-template-columns:130px 1fr 40px}}
 
   /* ---------- Indicador por unidad · pequeños múltiplos ---------- */
-  .indu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  .indu-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .indu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media(max-width:760px){.indu-grid{grid-template-columns:1fr}}
+  .indu-card{border:1px solid var(--border);border-radius:14px;padding:16px 18px 12px}
   .indu-head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
   .indu-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
-  .indu-name{font-size:12.5px;font-weight:600;color:var(--ink);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .indu-name{font-size:14px;font-weight:600;color:var(--ink);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .indu-trend{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
   .indu-trend.up{color:var(--ok);background:rgba(76,140,111,.13)}
   .indu-trend.down{color:var(--bad);background:rgba(186,84,76,.13)}
   .indu-trend.flat{color:var(--muted);background:rgba(144,144,138,.13)}
-  .indu-val{font-size:22px;font-weight:650;line-height:1;margin-bottom:4px}
-  .indu-chart svg{display:block;width:100%;height:76px}
+  .indu-val{font-size:30px;font-weight:650;line-height:1;margin-bottom:2px}
+  .indu-chart svg{display:block;width:100%;height:auto}
   .indu-foot{font-size:11px;color:var(--muted);margin-top:2px}
 
   /* ---------- Heatmap ---------- */
@@ -748,7 +749,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
 
         <div class="card" style="margin-bottom:16px">
           <h3>Indicador semanal</h3>
-          <p class="csub">Cumplimiento real · meta 98% (punteada) · todas las unidades</p>
+          <p class="csub">Cumplimiento 2026 · meta 98% (roja punteada) · todas las unidades</p>
           <div id="rs-line-indicador"></div>
           <div class="line-note" id="rs-line-indicador-note" style="margin-top:12px"></div>
           <details style="margin-top:12px">
@@ -4104,8 +4105,9 @@ function indLineChart(el, data, accent, target, ref, style){
 
 /* Indicador por mes/semana (vista Indicador): etiqueta de dato en cada punto,
    2025 como línea gris tenue fija (mismo mes, misma unidad) y meta roja punteada. */
-function indLabeledChart(el, data, accent, target, ref){
-  const n=data.length, W=900, H=300, padL=24, padR=46, padT=34, padB=38;
+function indLabeledChart(el, data, accent, target, ref, opt){
+  opt=opt||{};
+  const n=data.length, W=opt.W||900, H=opt.H||300, padL=38, padR=42, padT=34, padB=38;
   const vals=data.map(d=>d.v).filter(v=>v!=null);
   if(!vals.length){ el.innerHTML='<div class="empty">Sin datos.</div>'; return; }
   const refVals=(ref||[]).filter(v=>v!=null);
@@ -4122,7 +4124,7 @@ function indLabeledChart(el, data, accent, target, ref){
     for(let i=ref.length-1;i>=0;i--){ if(ref[i]!=null){ refSvg+=`<text x="${x(i)+9}" y="${y(ref[i])+4}" font-size="12" font-weight="600" fill="#9AA5B1">2025</text>`; break; } }
   }
   const ty=y(target);
-  const meta=`<line x1="${padL}" y1="${ty}" x2="${W-padR}" y2="${ty}" stroke="#B4432F" stroke-width="1.5" stroke-dasharray="6 5" stroke-opacity="0.8"/><text x="${W-padR+6}" y="${ty+4}" font-size="11.5" font-weight="600" fill="#B4432F">${target}%</text>`;
+  const meta=`<line x1="${padL}" y1="${ty}" x2="${W-padR}" y2="${ty}" stroke="#B4432F" stroke-width="1.5" stroke-dasharray="6 5" stroke-opacity="0.8"/><text x="${padL-8}" y="${ty+4}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--bad)">${target}%</text>`;
   const nn=cur.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
   let area='';
   if(nn.length>=2){ area='M'+nn.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' L ')+` L ${x(nn[nn.length-1][0]).toFixed(1)} ${H-padB} L ${x(nn[0][0]).toFixed(1)} ${H-padB} Z`; }
@@ -4136,7 +4138,7 @@ function indLabeledChart(el, data, accent, target, ref){
     const below = isMin ? true : (isMax ? false : (ref && ref[i]!=null && v<ref[i]-0.05));
     const ly = below ? y(v)+21 : y(v)-12;
     return `<circle cx="${x(i)}" cy="${y(v)}" r="${rr}" fill="var(--panel)" stroke="${accent}" stroke-width="2.4" data-i="${i}"/>`+
-      (showIdx.has(i)?`<text x="${x(i)}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="${v>=target?'var(--ink)':'#B4432F'}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round">${v.toFixed(1)}</text>`:'');
+      (showIdx.has(i)?`<text x="${i===0?x(i)-3:(i===n-1?x(i)+3:x(i))}" y="${ly}" text-anchor="${i===0?'start':(i===n-1?'end':'middle')}" font-size="13" font-weight="700" fill="${v>=target?'var(--ink)':'var(--bad)'}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round">${v>=99.95?'100':v.toFixed(1)}</text>`:'');
   }).join('');
   const ticks=n<=14?new Set(data.map((_,i)=>i)):evenTickIdx(n,13);
   const xlab=data.map((d,i)=>ticks.has(i)?`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12.5" fill="var(--muted)">${d.w}</text>`:'').join('');
@@ -5962,7 +5964,7 @@ function renderResumen(){
   document.getElementById('rs-k-n-foot').textContent = chqFallback ? `estudios procesados · semana ${chqWeek.slice(1)}` : 'estudios procesados';
 
   const dataInd = indTemporal.semana.p.map((w,i)=>({w, v:indTemporal.semana.u.Todas[i]}));
-  indLineChart(document.getElementById('rs-line-indicador'), dataInd, '#1F5FA8', 98, null, 'D');
+  indLabeledChart(document.getElementById('rs-line-indicador'), dataInd, '#1F5FA8', 98, null);
   document.getElementById('rs-line-indicador-note').textContent =
     `Semanas ${indTemporal.semana.p[0]}–${indTemporal.semana.p[indTemporal.semana.p.length-1]} · pasa el cursor sobre un punto para ver el valor exacto.`;
 
@@ -6345,9 +6347,10 @@ function renderIndicadorPorUnidad(){
     const vals = indTemporal.mes.u[u]||[];
     const data = meses.map((w,k)=>({w, v: vals[k]}));
     const ref2025 = IND_2025_UNIT[u] ? meses.map(m=>IND_2025_UNIT[u][m] ?? null) : null;
-    indLineChart(document.getElementById('indu-chart-'+i), data, INC_UNIT_COLORS[u]||'#2E7550', 98, ref2025, 'D');
+    const hasRef = ref2025 && ref2025.some(v=>v!=null);
+    indLabeledChart(document.getElementById('indu-chart-'+i), data, INC_UNIT_COLORS[u]||'#2E7550', 98, hasRef?ref2025:null, {W:560,H:250});
   });
-  document.getElementById('ind-unit-sub').textContent = `Cumplimiento real 2026 (ene–nov) vs. 2025 (gris punteado) · meta 98% (línea punteada) · tendencia vs. mes anterior · ${names.length} unidades`;
+  document.getElementById('ind-unit-sub').textContent = `Cumplimiento 2026 (ene–nov) vs. 2025 (gris tenue) · meta 98% (roja punteada) · cambio vs. mes anterior · ${names.length} unidades`;
 }
 function renderIndicador(nombre){
   const u=unidades[nombre]; if(!u) return;
