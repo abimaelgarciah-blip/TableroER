@@ -653,6 +653,10 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
 .card-notes .notes-body{margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:12.5px}
 .card-notes .notes-body>.line-note,.card-notes .notes-body>.empty{margin:0!important}
 @media(max-width:860px){.page-head{padding:22px 20px;border-radius:16px}.main-inner{padding:20px 16px 48px}}
+.ind-leg{display:inline-flex;gap:14px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.ind-leg span{display:inline-flex;align-items:center;gap:6px}
+.ind-leg i{display:inline-block;width:18px;height:3px;border-radius:2px}
+@media (prefers-color-scheme:dark){.ref25{opacity:.55}}
 </style>
 
 </head>
@@ -856,10 +860,10 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
           <div class="card-head">
             <div>
               <h3>Indicador por <span id="ind-temp-lbl">mes</span></h3>
-              <p class="csub" id="sub-ind-temp">Cumplimiento real · meta 98% (punteada) · tendencia · todas las unidades</p>
+              <p class="csub" id="sub-ind-temp">Cumplimiento 2026 vs. 2025 (gris tenue) · meta 98% (roja punteada) · todas las unidades</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-              <span class="chip" id="ind-ref-chip" style="display:none"><span class="dot" style="background:var(--muted)"></span>2025</span>
+              <span id="ind-ref-chip" class="ind-leg"><span><i style="background:#1F5FA8"></i>2026</span><span><i style="background:#B9C2CC"></i>2025</span></span>
               <div class="seg" id="ind-seg">
                 <button class="seg-b active" data-m="mes">Mensual</button>
                 <button class="seg-b" data-m="semana">Semanal</button>
@@ -867,7 +871,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
             </div>
           </div>
           <div id="line-indicador"></div>
-          <div class="line-note" style="margin-top:12px">Vista mensual: enero–septiembre 2026 (<b>abril fue el mejor mes, 98.5%</b>, el único que superó la meta). Vista semanal: <b>S2–S39</b> — las semanas S2–S26 se derivan de los reportes mensuales (semana ISO, lunes a domingo) y S27–S39 de los reportes semanales de julio a septiembre. Pasa el cursor sobre un punto para ver el valor exacto.</div>
+          <div class="line-note" style="margin-top:12px">Vista mensual: enero–noviembre 2026 con el mismo mes de 2025 como referencia (línea gris tenue, de la unidad seleccionada). <b>Septiembre fue el mejor mes (98.8%)</b> y desde agosto todos los meses superan la meta. Etiquetas en rojo = bajo la meta. Vista semanal: <b>S2–S48</b> (solo se etiquetan la última semana, la mejor y la peor; 2025 no tiene serie semanal) — S2–S26 se derivan de los reportes mensuales (semana ISO, lunes a domingo) y S27–S48 de los reportes semanales. Pasa el cursor sobre la gráfica para ver 2026, 2025 y la diferencia.</div>
         </div>
 
         <div class="grid two">
@@ -1000,6 +1004,8 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
   #unidad .featured-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
   #unidad .big-val{font-size:27px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:8px}
   #unidad .big-val .unit-lbl{font-size:13px;color:var(--muted);font-weight:500}
+  #unidad .last-val{font-size:12.5px;color:var(--muted)}
+  #unidad .last-val b{color:var(--ink);font-size:14px}
   #unidad .big-val .back-total{font-family:inherit;font-size:12px;font-weight:600;color:var(--us);cursor:pointer;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:2px}
   #unidad .trend-chip{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
   #unidad .trend-chip.up{background:rgba(76,140,111,.13);color:#3a7057}
@@ -1192,6 +1198,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
         &lt;div class=&quot;featured-head&quot;&gt;
           &lt;div class=&quot;big-val&quot; id=&quot;uniBigVal&quot;&gt;—&lt;/div&gt;
           &lt;div style=&quot;display:flex;flex-direction:column;gap:6px;align-items:flex-end&quot;&gt;
+            &lt;div class=&quot;last-val&quot; id=&quot;uniLastVal&quot;&gt;&lt;/div&gt;
             &lt;div class=&quot;trend-chip&quot; id=&quot;uniTrendChip&quot;&gt;—&lt;/div&gt;
             &lt;div class=&quot;trend-chip&quot; id=&quot;uniTrendChipYoy&quot;&gt;—&lt;/div&gt;
           &lt;/div&gt;
@@ -1433,7 +1440,7 @@ const UPAL={Ultrasonido:'#3f6fa6',Radiología:'#4e8c70',Resonancia:'#8a6a9c',Tom
   Mamografía:'#5c7d97',Densitometría:'#b5524a','Medicina Nuclear':'#c2921f',Cardiología:'#5f8a8b',
   'Salud Visual':'#8a8a8a','Servicios Especiales':'#6d8a4f',Espirometría:'#9c7a52',EEG:'#7a6a8c',
   Electromiografía:'#a37a85','Servicio Dental':'#577a85',Bioimpedanciología:'#9a8f6d',Paquetes:'#9aa3ab',
-  Total:'#1f1f1e'};
+  Total:'#15233A'};
 const PALCYC=['#3f6fa6','#4e8c70','#8a6a9c','#ab7a45','#5c7d97','#b5524a','#c2921f','#5f8a8b','#8a8a8a','#6d8a4f','#9c7a52','#7a6a8c'];
 function ucol(d,i){return UPAL[d]|| PALCYC[i%PALCYC.length];}
 const YOY_MOD = {&quot;López Mateos&quot;: [{&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 689, &quot;pct25&quot;: 93.8, &quot;n26&quot;: 531, &quot;pct26&quot;: 98.1}, {&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 545, &quot;pct25&quot;: 99.4, &quot;n26&quot;: 520, &quot;pct26&quot;: 98.7}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 587, &quot;pct25&quot;: 97.1, &quot;n26&quot;: 506, &quot;pct26&quot;: 97.2}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 113, &quot;pct25&quot;: 98.2, &quot;n26&quot;: 464, &quot;pct26&quot;: 97.2}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 585, &quot;pct25&quot;: 98.8, &quot;n26&quot;: 248, &quot;pct26&quot;: 99.6}, {&quot;dept&quot;: &quot;Medicina Nuclear&quot;, &quot;n25&quot;: 195, &quot;pct25&quot;: 99.5, &quot;n26&quot;: 212, &quot;pct26&quot;: 99.1}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 279, &quot;pct25&quot;: 99.6, &quot;n26&quot;: 209, &quot;pct26&quot;: 97.1}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 241, &quot;pct25&quot;: 99.6, &quot;n26&quot;: 207, &quot;pct26&quot;: 98.1}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 213, &quot;pct25&quot;: 97.2, &quot;n26&quot;: 194, &quot;pct26&quot;: 98.5}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 99, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 83, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Paquetes&quot;, &quot;n25&quot;: 66, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 65, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 80, &quot;pct25&quot;: 96.2, &quot;n26&quot;: 49, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 33, &quot;pct25&quot;: 93.9, &quot;n26&quot;: 40, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Electromiografía&quot;, &quot;n25&quot;: 49, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 34, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Bioimpedanciología&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 9, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Maquila&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Medicina Preventiva&quot;: [{&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 1107, &quot;pct25&quot;: 99.5, &quot;n26&quot;: 1121, &quot;pct26&quot;: 99.6}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 661, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 680, &quot;pct26&quot;: 99.7}, {&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 541, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 616, &quot;pct26&quot;: 99.8}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 494, &quot;pct25&quot;: 99.4, &quot;n26&quot;: 553, &quot;pct26&quot;: 99.6}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 241, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 247, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Bioimpedanciología&quot;, &quot;n25&quot;: 161, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 157, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicio Dental&quot;, &quot;n25&quot;: 110, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 122, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 74, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 80, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 79, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 79, &quot;pct26&quot;: 98.7}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 34, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 13, &quot;pct26&quot;: 92.3}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 5, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 3, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Chequeos Médicos&quot;, &quot;n25&quot;: 3, &quot;pct25&quot;: 66.7, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Acueducto&quot;: [{&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 352, &quot;pct25&quot;: 92.9, &quot;n26&quot;: 282, &quot;pct26&quot;: 96.8}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 251, &quot;pct25&quot;: 93.6, &quot;n26&quot;: 268, &quot;pct26&quot;: 97.4}, {&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 169, &quot;pct25&quot;: 99.4, &quot;n26&quot;: 168, &quot;pct26&quot;: 99.4}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 395, &quot;pct25&quot;: 90.6, &quot;n26&quot;: 131, &quot;pct26&quot;: 94.7}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 17, &quot;pct25&quot;: 94.1, &quot;n26&quot;: 9, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 7, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 6, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 7, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 5, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 5, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 4, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 4, &quot;pct25&quot;: 75.0, &quot;n26&quot;: 3, &quot;pct26&quot;: 66.7}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 2, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 2, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Medicina Nuclear&quot;, &quot;n25&quot;: 17, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 1, &quot;pct26&quot;: 0.0}, {&quot;dept&quot;: &quot;Paquetes&quot;, &quot;n25&quot;: 10, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Bioimpedanciología&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 2, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Clínica de la Mujer&quot;: [{&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 323, &quot;pct25&quot;: 97.5, &quot;n26&quot;: 344, &quot;pct26&quot;: 96.5}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 279, &quot;pct25&quot;: 97.1, &quot;n26&quot;: 266, &quot;pct26&quot;: 98.5}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 97, &quot;pct25&quot;: 94.8, &quot;n26&quot;: 106, &quot;pct26&quot;: 89.6}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 40, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 19, &quot;pct26&quot;: 94.7}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 18, &quot;pct25&quot;: 88.9, &quot;n26&quot;: 8, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 7, &quot;pct25&quot;: 85.7, &quot;n26&quot;: 3, &quot;pct26&quot;: 66.7}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 2, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 2, &quot;pct26&quot;: 50.0}, {&quot;dept&quot;: &quot;Paquetes&quot;, &quot;n25&quot;: 5, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 2, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Medicina Nuclear&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}], &quot;Chamizal&quot;: [{&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 167, &quot;pct25&quot;: 99.4, &quot;n26&quot;: 236, &quot;pct26&quot;: 97.9}, {&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 68, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 41, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Guadalupe&quot;: [{&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 87, &quot;pct25&quot;: 97.7, &quot;n26&quot;: 55, &quot;pct26&quot;: 98.2}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 3, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 0.0, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 0.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 2, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Las Águilas&quot;: [{&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 2, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 2, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 0, &quot;pct25&quot;: null, &quot;n26&quot;: 1, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 2, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;Total&quot;: [{&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 1734, &quot;pct25&quot;: 99.2, &quot;n26&quot;: 1746, &quot;pct26&quot;: 98.7}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 1444, &quot;pct25&quot;: 95.6, &quot;n26&quot;: 1358, &quot;pct26&quot;: 98.5}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 1235, &quot;pct25&quot;: 99.4, &quot;n26&quot;: 1196, &quot;pct26&quot;: 99.5}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 1144, &quot;pct25&quot;: 96.2, &quot;n26&quot;: 1039, &quot;pct26&quot;: 97.2}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 959, &quot;pct25&quot;: 99.8, &quot;n26&quot;: 901, &quot;pct26&quot;: 99.0}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 509, &quot;pct25&quot;: 92.1, &quot;n26&quot;: 598, &quot;pct26&quot;: 96.7}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 600, &quot;pct25&quot;: 98.3, &quot;n26&quot;: 557, &quot;pct26&quot;: 98.4}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 396, &quot;pct25&quot;: 97.0, &quot;n26&quot;: 383, &quot;pct26&quot;: 96.1}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 282, &quot;pct25&quot;: 99.3, &quot;n26&quot;: 292, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 612, &quot;pct25&quot;: 98.5, &quot;n26&quot;: 261, &quot;pct26&quot;: 99.6}, {&quot;dept&quot;: &quot;Medicina Nuclear&quot;, &quot;n25&quot;: 212, &quot;pct25&quot;: 99.5, &quot;n26&quot;: 214, &quot;pct26&quot;: 98.6}, {&quot;dept&quot;: &quot;Bioimpedanciología&quot;, &quot;n25&quot;: 162, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 167, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicio Dental&quot;, &quot;n25&quot;: 110, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 122, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 102, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 84, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Paquetes&quot;, &quot;n25&quot;: 81, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 68, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Electromiografía&quot;, &quot;n25&quot;: 49, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 34, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Chequeos Médicos&quot;, &quot;n25&quot;: 3, &quot;pct25&quot;: 66.7, &quot;n26&quot;: 0, &quot;pct26&quot;: null}, {&quot;dept&quot;: &quot;Maquila&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}], &quot;General&quot;: [{&quot;dept&quot;: &quot;Ultrasonido&quot;, &quot;n25&quot;: 1193, &quot;pct25&quot;: 98.8, &quot;n26&quot;: 1130, &quot;pct26&quot;: 98.1}, {&quot;dept&quot;: &quot;Resonancia&quot;, &quot;n25&quot;: 1110, &quot;pct25&quot;: 96.1, &quot;n26&quot;: 1026, &quot;pct26&quot;: 97.3}, {&quot;dept&quot;: &quot;Radiología&quot;, &quot;n25&quot;: 950, &quot;pct25&quot;: 93.7, &quot;n26&quot;: 805, &quot;pct26&quot;: 97.8}, {&quot;dept&quot;: &quot;Tomografía&quot;, &quot;n25&quot;: 509, &quot;pct25&quot;: 92.1, &quot;n26&quot;: 597, &quot;pct26&quot;: 96.6}, {&quot;dept&quot;: &quot;Mamografía&quot;, &quot;n25&quot;: 526, &quot;pct25&quot;: 98.1, &quot;n26&quot;: 477, &quot;pct26&quot;: 98.1}, {&quot;dept&quot;: &quot;Densitometría&quot;, &quot;n25&quot;: 317, &quot;pct25&quot;: 96.2, &quot;n26&quot;: 304, &quot;pct26&quot;: 95.4}, {&quot;dept&quot;: &quot;Salud Visual&quot;, &quot;n25&quot;: 607, &quot;pct25&quot;: 98.5, &quot;n26&quot;: 258, &quot;pct26&quot;: 99.6}, {&quot;dept&quot;: &quot;Cardiología&quot;, &quot;n25&quot;: 298, &quot;pct25&quot;: 99.3, &quot;n26&quot;: 221, &quot;pct26&quot;: 96.8}, {&quot;dept&quot;: &quot;Medicina Nuclear&quot;, &quot;n25&quot;: 212, &quot;pct25&quot;: 99.5, &quot;n26&quot;: 214, &quot;pct26&quot;: 98.6}, {&quot;dept&quot;: &quot;EEG&quot;, &quot;n25&quot;: 102, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 84, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Servicios Especiales&quot;, &quot;n25&quot;: 128, &quot;pct25&quot;: 97.7, &quot;n26&quot;: 75, &quot;pct26&quot;: 98.7}, {&quot;dept&quot;: &quot;Paquetes&quot;, &quot;n25&quot;: 81, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 68, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Espirometría&quot;, &quot;n25&quot;: 41, &quot;pct25&quot;: 95.1, &quot;n26&quot;: 45, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Electromiografía&quot;, &quot;n25&quot;: 49, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 34, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Bioimpedanciología&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 10, &quot;pct26&quot;: 100.0}, {&quot;dept&quot;: &quot;Maquila&quot;, &quot;n25&quot;: 1, &quot;pct25&quot;: 100.0, &quot;n26&quot;: 0, &quot;pct26&quot;: null}]};
@@ -1447,6 +1454,14 @@ let uState={unit:DATA5.units[0], gran:'m', range:'all', featured:'Total'};
   $(&quot;#rangeSeg&quot;).querySelectorAll('button').forEach(b=&gt;b.onclick=()=&gt;{uState.range=b.dataset.r;$(&quot;#rangeSeg&quot;).querySelectorAll('button').forEach(x=&gt;x.classList.toggle('on',x===b));drawUni();});
   drawUni();
 })();
+// etiqueta del periodo (función: se usa antes de que corra el resto del script)
+function rlbl(r,corto){return (corto?{all:'histórico','2024':'en 2024','2025':'en 2025','2026':'en 2026','6m':'últimos 6 meses'}:{all:'jul 2024 – nov 2026','2024':'2024 (jul–dic)','2025':'2025','2026':'2026 (ene–nov)','6m':'últimos 6 meses'})[r]||'';}
+// suma del periodo elegido con la serie mensual (mismo corte para selector, número grande y mini-gráficas)
+function periodSum(arr){const [lo,hi]=rangeWindow('m');let t=0;for(let i=lo;i&lt;=hi;i++)t+=(arr[i]||0);return t;}
+function refreshUniOptions(){
+  const sel=$(&quot;#uniSel&quot;);
+  [...sel.options].forEach(o=&gt;{o.textContent=`${o.value} (${periodSum(DATA5.unitTotals[o.value].m).toLocaleString('es-MX')})`;});
+}
 function unitDepts(){return Object.keys(DATA5.deptVol[uState.unit]).sort((a,b)=&gt;DATA5.deptVol[uState.unit][b]-DATA5.deptVol[uState.unit][a]);}
 function rangeWindow(gran){
   // returns [lo,hi] inclusive indices into meses/weeks for uState.range
@@ -1475,6 +1490,7 @@ function sparkPath(vals,W,H,pad){
   return {d,trend,last:[x(n-1),y(vals[n-1])]};
 }
 function drawUni(){
+  refreshUniOptions();
   const unit=uState.unit,gran=uState.gran;
   const [lo,hi]=rangeWindow(gran);
   const xsFull = gran==='m'?DATA5.meses:DATA5.weeks;
@@ -1522,8 +1538,8 @@ function drawUni(){
   const trF=trendOf(featured);
   if(trF) svg.appendChild(el('line',{class:'trend-line',x1:x(0),x2:x(n-1),y1:y(trF.y0),y2:y(trF.y1)}));
   const pts=arrF.map((v,i)=&gt;[x(i),y(v)]);
-  svg.appendChild(el('path',{d:pts.map((p,i)=&gt;(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':1.6,'stroke-linejoin':'round','stroke-linecap':'round'}));
-  if(pts.length) svg.appendChild(el('circle',{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:2.8,fill:col}));
+  svg.appendChild(el('path',{d:pts.map((p,i)=&gt;(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round'}));
+  if(pts.length) svg.appendChild(el('circle',{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:4.2,fill:col}));
   wireHover(svg,P,W,Ht,x,n,i=&gt;{
     const lbl=gran==='m'?xs[i]:('Sem '+xs[i].slice(6)+' · '+DATA5.weekStart[xs[i]]);
     return `&lt;b&gt;${lbl}&lt;/b&gt;&lt;br&gt;${featured}: ${arrF[i]} estudios`;
@@ -1534,7 +1550,9 @@ function drawUni(){
   const curV=arrF[arrF.length-1]||0,prevV=arrF.length&gt;=2?arrF[arrF.length-2]:null;
   const momPct=(prevV!=null&amp;&amp;prevV&gt;0)?((curV-prevV)/prevV*100):null;
   const lastLbl=gran==='m'?xs[xs.length-1]:('sem '+xs[xs.length-1].slice(6));
-  $(&quot;#uniBigVal&quot;).innerHTML=`${curV.toLocaleString('es-MX')}&lt;span class=&quot;unit-lbl&quot;&gt;estudios · ${lastLbl}&lt;/span&gt;`+
+  const perTot=periodSum(featured==='Total'?DATA5.unitTotals[unit].m:DATA5.data[unit][featured].m);
+  $(&quot;#uniLastVal&quot;).innerHTML=`${gran==='m'?'Último mes':'Última semana'} (${lastLbl}): &lt;b&gt;${curV.toLocaleString('es-MX')}&lt;/b&gt;`;
+  $(&quot;#uniBigVal&quot;).innerHTML=`${perTot.toLocaleString('es-MX')}&lt;span class=&quot;unit-lbl&quot;&gt;estudios${featured!=='Total'?' de '+featured:''} · ${rlbl(uState.range)}&lt;/span&gt;`+
     (featured!=='Total'?`&lt;button type=&quot;button&quot; class=&quot;back-total&quot; id=&quot;uniBackTotal&quot;&gt;← Total&lt;/button&gt;`:'');
   const backBtn=document.getElementById('uniBackTotal');
   if(backBtn) backBtn.onclick=()=&gt;{uState.featured='Total';drawUni();};
@@ -1554,7 +1572,7 @@ function drawUni(){
     const yoyPct = (yoyPrev!=null &amp;&amp; yoyPrev&gt;0 &amp;&amp; yoyCur!=null) ? ((yoyCur-yoyPrev)/yoyPrev*100) : null;
     if(yoyPct==null){ chipYoy.textContent='—'; chipYoy.className='trend-chip flat'; }
     else{ const up=yoyPct&gt;=3,down=yoyPct&lt;=-3; chipYoy.className='trend-chip '+(up?'up':down?'down':'flat');
-      chipYoy.textContent=`${up?'▲':down?'▼':'≈'} ${yoyPct&gt;=0?'+':''}${yoyPct.toFixed(0)}% vs mismo mes 2025`; }
+      chipYoy.textContent=`${up?'▲':down?'▼':'≈'} ${yoyPct&gt;=0?'+':''}${yoyPct.toFixed(0)}% vs mismo mes ${DATA5.mesesKey[yoyIdx].slice(0,4)}`; }
   }
 
   // ---------- mini-grid ----------
@@ -1566,8 +1584,8 @@ function drawUni(){
     const lastV=arr[arr.length-1]||0;
     return `&lt;button type=&quot;button&quot; class=&quot;mini${d===featured?' featured':''}&quot; data-d=&quot;${d}&quot;&gt;
       &lt;div class=&quot;mini-head&quot;&gt;&lt;span class=&quot;mini-name&quot; style=&quot;color:${dcol}&quot;&gt;${d}&lt;/span&gt;&lt;span class=&quot;mini-val&quot;&gt;${lastV.toLocaleString('es-MX')}&lt;/span&gt;&lt;/div&gt;
-      &lt;svg viewBox=&quot;0 0 ${miniW} ${miniH}&quot; width=&quot;100%&quot; height=&quot;32&quot;&gt;${trend?`&lt;path d=&quot;${trend}&quot; class=&quot;trend-line&quot; stroke-width=&quot;1&quot;/&gt;`:''}&lt;path d=&quot;${path}&quot; fill=&quot;none&quot; stroke=&quot;${dcol}&quot; stroke-width=&quot;1.5&quot;/&gt;${dot}&lt;/svg&gt;
-      &lt;div class=&quot;mini-tot&quot;&gt;${DATA5.deptVol[unit][d].toLocaleString('es-MX')} histórico&lt;/div&gt;
+      &lt;svg viewBox=&quot;0 0 ${miniW} ${miniH}&quot; width=&quot;100%&quot; height=&quot;32&quot;&gt;${trend?`&lt;path d=&quot;${trend}&quot; class=&quot;trend-line&quot; stroke-width=&quot;1&quot;/&gt;`:''}&lt;path d=&quot;${path}&quot; fill=&quot;none&quot; stroke=&quot;${dcol}&quot; stroke-width=&quot;2.2&quot;/&gt;${dot}&lt;/svg&gt;
+      &lt;div class=&quot;mini-tot&quot;&gt;${periodSum(DATA5.data[unit][d].m).toLocaleString('es-MX')} ${rlbl(uState.range,1)}&lt;/div&gt;
     &lt;/button&gt;`;
   }).join('');
   $(&quot;#uniMiniGrid&quot;).querySelectorAll('.mini').forEach(b=&gt;b.onclick=()=&gt;{uState.featured=b.dataset.d;drawUni();});
@@ -4084,6 +4102,56 @@ function indLineChart(el, data, accent, target, ref, style){
   }});
 }
 
+/* Indicador por mes/semana (vista Indicador): etiqueta de dato en cada punto,
+   2025 como línea gris tenue fija (mismo mes, misma unidad) y meta roja punteada. */
+function indLabeledChart(el, data, accent, target, ref){
+  const n=data.length, W=900, H=300, padL=24, padR=46, padT=34, padB=38;
+  const vals=data.map(d=>d.v).filter(v=>v!=null);
+  if(!vals.length){ el.innerHTML='<div class="empty">Sin datos.</div>'; return; }
+  const refVals=(ref||[]).filter(v=>v!=null);
+  let lo=Math.min(...vals,target,...refVals), hi=Math.max(...vals,target,...refVals);
+  const span=(hi-lo)||1; lo-=span*0.22; hi+=span*0.22;
+  const x=i=> padL + i*((W-padL-padR)/((n-1)||1));
+  const y=v=> padT + (1-(v-lo)/(hi-lo))*(H-padT-padB);
+  const path=arr=>{ let d='',st=false; arr.forEach((v,i)=>{ if(v==null){st=false;return;} d+=(st?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; st=true; }); return d; };
+  const cur=data.map(d=>d.v);
+  let refSvg='';
+  if(ref && refVals.length){
+    refSvg=`<path class="ref25" d="${path(ref)}" fill="none" stroke="#B9C2CC" stroke-width="2.4" stroke-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/>`+
+      ref.map((v,i)=>v==null?'':`<circle class="ref25" cx="${x(i)}" cy="${y(v)}" r="3" fill="#B9C2CC" fill-opacity="0.85" data-i="${i}"/>`).join('');
+    for(let i=ref.length-1;i>=0;i--){ if(ref[i]!=null){ refSvg+=`<text x="${x(i)+9}" y="${y(ref[i])+4}" font-size="12" font-weight="600" fill="#9AA5B1">2025</text>`; break; } }
+  }
+  const ty=y(target);
+  const meta=`<line x1="${padL}" y1="${ty}" x2="${W-padR}" y2="${ty}" stroke="#B4432F" stroke-width="1.5" stroke-dasharray="6 5" stroke-opacity="0.8"/><text x="${W-padR+6}" y="${ty+4}" font-size="11.5" font-weight="600" fill="#B4432F">${target}%</text>`;
+  const nn=cur.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
+  let area='';
+  if(nn.length>=2){ area='M'+nn.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' L ')+` L ${x(nn[nn.length-1][0]).toFixed(1)} ${H-padB} L ${x(nn[0][0]).toFixed(1)} ${H-padB} Z`; }
+  let showIdx;
+  if(n<=14) showIdx=new Set(nn.map(p=>p[0]));
+  else { const mx=nn.reduce((a,b)=>b[1]>a[1]?b:a), mn=nn.reduce((a,b)=>b[1]<a[1]?b:a); showIdx=new Set([nn[nn.length-1][0],mx[0],mn[0]]); }
+  const rr=n>18?3:4.5;
+  const dots=nn.map(([i,v])=>{
+    const pv=cur[i-1], nv=cur[i+1];
+    const isMin=pv!=null&&nv!=null&&pv>v&&nv>v, isMax=pv!=null&&nv!=null&&pv<v&&nv<v;
+    const below = isMin ? true : (isMax ? false : (ref && ref[i]!=null && v<ref[i]-0.05));
+    const ly = below ? y(v)+21 : y(v)-12;
+    return `<circle cx="${x(i)}" cy="${y(v)}" r="${rr}" fill="var(--panel)" stroke="${accent}" stroke-width="2.4" data-i="${i}"/>`+
+      (showIdx.has(i)?`<text x="${x(i)}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="${v>=target?'var(--ink)':'#B4432F'}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round">${v.toFixed(1)}</text>`:'');
+  }).join('');
+  const ticks=n<=14?new Set(data.map((_,i)=>i)):evenTickIdx(n,13);
+  const xlab=data.map((d,i)=>ticks.has(i)?`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12.5" fill="var(--muted)">${d.w}</text>`:'').join('');
+  const guide=`<line class="chart-guide" x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}"/><rect class="chart-hover" x="${padL}" y="${padT}" width="${Math.max(0,W-padL-padR)}" height="${Math.max(0,H-padT-padB)}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${refSvg}${area?`<path d="${area}" fill="${accent}" fill-opacity="0.08" data-fade/>`:''}${meta}<path d="${path(cur)}" fill="none" stroke="${accent}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" data-draw/><g data-fade>${dots}</g>${xlab}${guide}</svg>`;
+  animateLines(el);
+  addChartCrosshair(el, {W, padL, padR, n, tip: i=>{
+    const d=data[i]; if(!d) return '';
+    const parts=[];
+    if(d.v!=null) parts.push(`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${accent};margin-right:5px"></span>2026: ${d.v.toFixed(1)}%`);
+    if(ref && ref[i]!=null) parts.push(`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#B9C2CC;margin-right:5px"></span>2025: ${ref[i].toFixed(1)}%`+(d.v!=null?` · <b>${d.v-ref[i]>=0?'+':''}${(d.v-ref[i]).toFixed(1)} pp</b>`:''));
+    return parts.length ? `<b>${d.w}</b><br>`+parts.join('<br>') : '';
+  }});
+}
+
 function gaugeChart(el, value, target, color){
   const v = Math.max(0, Math.min(100, value));
   el.innerHTML = `
@@ -5990,7 +6058,6 @@ function renderAll(){
     b.onclick=()=>{ indMode=b.dataset.m;
       document.querySelectorAll('#ind-seg .seg-b').forEach(x=>x.classList.toggle('active',x===b));
       renderIndicadorTemporal(); });
-  document.getElementById('ind-ref-chip').onclick=()=>{ indShowRef=!indShowRef; renderIndicadorTemporal(); };
   // Departamentos (evolución)
   renderDeptos();
   initPromuUnitSel();
@@ -6302,7 +6369,7 @@ function renderIndicador(nombre){
   renderIndicadorTemporal(nombre);
 }
 
-let indMode='mes', indShowRef=false;
+let indMode='mes';
 function renderIndicadorTemporal(nombre){
   const unit = nombre || ((document.getElementById('unit-select')||{}).value) || 'Todas';
   const T=indTemporal[indMode];
@@ -6318,20 +6385,11 @@ function renderIndicadorTemporal(nombre){
   const data=T.p.map((p,i)=>({w:p, v:series[i]}));
   const refSrc = unit==='Todas' ? IND_2025 : IND_2025_UNIT[unit];
   const refAvail = indMode==='mes' && !!refSrc;
-  const chip=document.getElementById('ind-ref-chip');
-  const showRef = refAvail && indShowRef;
-  chip.style.display = refAvail ? '' : 'none';
-  chip.classList.toggle('on', showRef);
-  chip.style.background = showRef ? '#B9C2CC' : '';
-  chip.style.color = showRef ? '#fff' : '';
-  chip.style.borderColor = showRef ? 'transparent' : '';
-  chip.querySelector('.dot').style.background = showRef ? '#fff' : 'var(--muted)';
-  const ref2025 = showRef ? T.p.map(m=>refSrc[m] ?? null) : null;
-  indLineChart(el, data, '#1F5FA8', 98, ref2025, 'D');
+  document.getElementById('ind-ref-chip').style.display = refAvail ? '' : 'none';
+  const ref2025 = refAvail ? T.p.map(m=>refSrc[m] ?? null) : null;
+  indLabeledChart(el, data, '#1F5FA8', 98, ref2025);
   document.getElementById('sub-ind-temp').innerHTML=
-    `Cumplimiento real · meta 98% (roja punteada) · tendencia (gris)`+
-    (showRef?' · 2025 (referencia)':'')+
-    ` · <b>${unitTxt}</b>`;
+    `Cumplimiento 2026`+(refAvail?' vs. 2025 (gris tenue)':'')+` · meta 98% (roja punteada) · <b>${unitTxt}</b>`;
 }
 
 /* --------------------- NAVEGACIÓN --------------------- */
