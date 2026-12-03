@@ -536,6 +536,14 @@
 .est-wrap{width:100%}
 .est-frame{width:100%;border:0;display:block;height:1400px;background:#fbfbfa}
 .tiempos-frame{width:100%;border:0;display:block;height:3000px;background:transparent}
+#atr-etapas .bar-row{grid-template-columns:230px 1fr 46px}
+#atr-criticos .atr-dia{padding:12px 0;border-top:1px solid var(--border)}
+#atr-criticos .atr-dia:first-child{border-top:0;padding-top:0}
+#atr-criticos .atr-dia b.t{font-size:13.5px}
+#atr-acciones ol{margin:0;padding-left:20px}
+#atr-acciones li{margin:0 0 10px;color:var(--ink-2);font-size:13px}
+#atr-acciones li b{color:var(--ink)}
+.dtab tr.atr-hi td{color:var(--bad);font-weight:600}
 
 /* --- Calendario de biopsias vs incumplimientos --- */
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -2651,6 +2659,56 @@ dash.calc('carga_hora', {
 &lt;script&gt;dash._start();&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
+
+        <div class="nav-label" style="margin:30px 0 10px">Estudios entregados tarde · noviembre 2026</div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div>
+            <h3>Dónde se atoró: el paso en que se cruzó la promesa</h3>
+            <p class="csub">Estudios con A—F negativo o sin recibir y sin justificación en columna AU · Noviembre_General_2.xls cruzado con Exa por IdCita</p>
+          </div></div>
+          <div class="grid kpis" id="atr-kpis"></div>
+          <div class="bars" id="atr-etapas"></div>
+          <div class="line-note" style="margin-top:12px" id="atr-etapas-nota"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div>
+            <h3>Quién y cuándo</h3>
+            <p class="csub">Firmados tarde = firma en Exa después de la Fecha Promesa, sobre los estudios firmados con promesa de cada radiólogo (mínimo 20)</p>
+          </div></div>
+          <div style="overflow-x:auto"><table class="dtab" id="atr-rads"></table></div>
+          <div class="grid two" style="margin-top:20px">
+            <div><h3 style="margin:0 0 4px">Por día de la semana</h3><p class="csub">% de estudios entregados tarde, según el día de la Fecha Promesa</p><div class="bars" id="atr-dias"></div></div>
+            <div><h3 style="margin:0 0 4px">Por hora de la Fecha Promesa</h3><p class="csub">% de estudios entregados tarde</p><div class="bars" id="atr-horas"></div></div>
+          </div>
+          <h3 style="margin:22px 0 4px">Por unidad y departamento</h3>
+          <p class="csub">Combinaciones con al menos 3 entregados tarde y 50 estudios en el mes</p>
+          <div style="overflow-x:auto"><table class="dtab" id="atr-ud"></table></div>
+          <div class="line-note" style="margin-top:12px" id="atr-cuando-nota"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div>
+            <h3>Días críticos en el mapa del día</h3>
+            <p class="csub">Cola = estudios recibidos en Exa y aún sin firmar por ese radiólogo en ese momento · para verlo, en Medición de tiempos elige Día y Radiólogo en el Mapa del día</p>
+          </div></div>
+          <div id="atr-criticos"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head"><div>
+            <h3>Cuánto ampliar y qué hacer</h3>
+            <p class="csub">Simulación sobre los 128 entregados tarde de noviembre: un estudio se habría evitado si su atraso fue menor o igual a la ampliación</p>
+          </div></div>
+          <div class="grid two">
+            <div><h3 style="margin:0 0 6px">Ampliación general (todos los estudios)</h3><div style="overflow-x:auto"><table class="dtab" id="atr-ampl"></table></div></div>
+            <div><h3 style="margin:0 0 6px">Ampliación focalizada (recomendada)</h3><div style="overflow-x:auto"><table class="dtab" id="atr-focal"></table></div><div class="line-note" style="margin-top:8px" id="atr-focal-nota"></div></div>
+          </div>
+          <h3 style="margin:22px 0 6px">Acciones</h3>
+          <div id="atr-acciones"></div>
+          <div class="empty" style="margin-top:14px" id="atr-metodo"></div>
+        </div>
       </section>
 
       <!-- ================== 2026 VS 2025 ================== -->
@@ -5822,6 +5880,7 @@ function renderAll(){
   initPromuUnitSel();
   renderPromesaMargen();
   renderMapaProceso();
+  renderAtrasos();
   renderLlegadaPorUnidad();
   renderDraniela();
   renderAnalisis();
@@ -5839,6 +5898,80 @@ function buildUnitBar(){
 }
 
 let incDetailOpen=false, incLevel=1, incSelUnit=null, incSelDept=null;
+/* ===== Estudios entregados tarde · noviembre 2026 =====
+   Fuente: Noviembre_General_2.xls (8,577 estudios). Entregado tarde = A—F negativo o
+   sin Fecha Recibe Entregas, sin justificación en columna AU (mismo criterio del
+   indicador: 128). Cada uno se cruzó con Estudios_Exa_Noviembre.ods (IdCita como
+   prefijo del Número de adhesión + similitud de descripción ≥60%, 95 de 128) para
+   saber quién firmó y cuándo. Etapa = primer paso cuya fecha quedó después de la
+   Fecha Promesa: firma en Exa (cambio de estado, solo Aprobado) → Transcrito [C] →
+   Firma [D] → Ensobretado [E] → Recibe Entregas [F]. Cola = estudios del mismo
+   radiólogo (Médico aprobador) recibidos en Exa y aún sin firmar en ese momento.
+   Simulación de ampliación: un atraso se evita si sus minutos tarde (−A—F) son menores
+   o iguales a la ampliación; los no recibidos nunca se evitan. Motivos: bitácora
+   Motivos_Noviembre.csv (59 de 128 con motivo). */
+const ATRASOS_NOV = {"kpi": {"total": 8577, "tarde": 128, "just": 23, "firma_rad": 71, "evita60": 85, "largo": 29, "med": 35.0}, "etapas": [{"name": "Radiólogo firmó tarde (Exa)", "desc": "El radiólogo firmó en Exa después de la promesa", "v": 71}, {"name": "Interpretado fuera de Exa", "desc": "Interpretado fuera de Exa (Cardiología, Serv. Esp., MN…): resultado tarde a SIO", "v": 22}, {"name": "Ensobretado tarde", "desc": "Firmado a tiempo, ensobretado después de la promesa", "v": 13}, {"name": "Firma SIO tarde", "desc": "Firma en SIO después de la promesa", "v": 10}, {"name": "Firmado a tiempo, llegó tarde a SIO", "desc": "Firmado a tiempo en Exa, llegó tarde a SIO", "v": 8}, {"name": "Borrador en Exa", "desc": "Sigue en borrador en Exa", "v": 2}, {"name": "No recibido", "desc": "Nunca se registró como recibido", "v": 2}], "rads": [{"r": "Gonzalez Hernandez, Angel Erik Axel", "n": 307, "ls": 27, "pct": 8.8, "ld": 20}, {"r": "Valdez Rojas, Angelica Monserrat", "n": 42, "ls": 2, "pct": 4.8, "ld": 6}, {"r": "Cruz Olivera, Lourdes Guadalupe", "n": 23, "ls": 1, "pct": 4.3, "ld": 1}, {"r": "Avila Perfino, Maria Denise", "n": 144, "ls": 5, "pct": 3.5, "ld": 7}, {"r": "Torres De Anda, Leticia", "n": 266, "ls": 8, "pct": 3.0, "ld": 4}, {"r": "Iniguez Rodriguez, Maria Del Rocio", "n": 350, "ls": 10, "pct": 2.9, "ld": 13}, {"r": "Sanchez Gomez, Ana Sofia", "n": 218, "ls": 5, "pct": 2.3, "ld": 6}, {"r": "Ahumada Gonzalez, Rene Armando", "n": 375, "ls": 7, "pct": 1.9, "ld": 9}, {"r": "Parra Leon, Francisco Emmanuel", "n": 258, "ls": 4, "pct": 1.6, "ld": 4}, {"r": "Trujillo Martinez, Ivan", "n": 209, "ls": 3, "pct": 1.4, "ld": 0}, {"r": "Olvera Ozuna, David", "n": 560, "ls": 8, "pct": 1.4, "ld": 9}, {"r": "Aranda De La Llata, Maria Andrea", "n": 212, "ls": 3, "pct": 1.4, "ld": 3}, {"r": "Sulvaran Aguirre, Jose Miguel", "n": 395, "ls": 5, "pct": 1.3, "ld": 8}, {"r": "Guerra Frias, David Arturo", "n": 292, "ls": 2, "pct": 0.7, "ld": 1}, {"r": "Venegas Ponce, Gadiel Adlai", "n": 520, "ls": 3, "pct": 0.6, "ld": 2}, {"r": "De La Fuente Armendariz, Diego", "n": 319, "ls": 0, "pct": 0.0, "ld": 0}, {"r": "Haro Mares, Claudia Eunice", "n": 186, "ls": 0, "pct": 0.0, "ld": 0}, {"r": "Soto Moreno, Luis Daniel", "n": 89, "ls": 0, "pct": 0.0, "ld": 0}], "dias": [{"name": "Lun", "v": 2.62, "n": 1488, "l": 39}, {"name": "Mar", "v": 1.38, "n": 1523, "l": 21}, {"name": "Mié", "v": 0.76, "n": 1447, "l": 11}, {"name": "Jue", "v": 1.33, "n": 1350, "l": 18}, {"name": "Vie", "v": 1.84, "n": 1362, "l": 25}, {"name": "Sáb", "v": 0.91, "n": 1320, "l": 12}, {"name": "Dom", "v": 2.3, "n": 87, "l": 2}], "horas": [{"name": "9:00", "v": 2.7, "n": 481, "l": 13}, {"name": "10:00", "v": 1.39, "n": 648, "l": 9}, {"name": "11:00", "v": 1.79, "n": 559, "l": 10}, {"name": "12:00", "v": 1.87, "n": 536, "l": 10}, {"name": "13:00", "v": 2.16, "n": 463, "l": 10}, {"name": "14:00", "v": 1.83, "n": 492, "l": 9}, {"name": "15:00", "v": 1.21, "n": 1156, "l": 14}, {"name": "16:00", "v": 2.51, "n": 439, "l": 11}, {"name": "17:00", "v": 3.85, "n": 208, "l": 8}, {"name": "18:00", "v": 7.24, "n": 152, "l": 11}, {"name": "19:00", "v": 3.38, "n": 296, "l": 10}, {"name": "20:00", "v": 0.41, "n": 3146, "l": 13}], "ud": [{"u": "Acueducto", "d": "Radiología", "n": 203, "l": 16, "pct": 7.9}, {"u": "Clínica de la Mujer", "d": "Densitometría", "n": 80, "l": 6, "pct": 7.5}, {"u": "Guadalupe", "d": "Ecosonografía", "n": 54, "l": 4, "pct": 7.4}, {"u": "Acueducto", "d": "Tomografía Axial Computada", "n": 97, "l": 6, "pct": 6.2}, {"u": "Acueducto", "d": "Resonancia Magnética", "n": 292, "l": 13, "pct": 4.5}, {"u": "López Mateos", "d": "Radiología", "n": 566, "l": 23, "pct": 4.1}, {"u": "López Mateos", "d": "Densitometría", "n": 194, "l": 7, "pct": 3.6}, {"u": "Clínica de la Mujer", "d": "Mamografía", "n": 133, "l": 3, "pct": 2.3}, {"u": "Acueducto", "d": "Ecosonografía", "n": 145, "l": 3, "pct": 2.1}, {"u": "López Mateos", "d": "Medicina Nuclear", "n": 184, "l": 3, "pct": 1.6}, {"u": "López Mateos", "d": "Tomografía Axial Computada", "n": 379, "l": 6, "pct": 1.6}, {"u": "López Mateos", "d": "Resonancia Magnética", "n": 489, "l": 7, "pct": 1.4}, {"u": "López Mateos", "d": "Cardiología", "n": 231, "l": 3, "pct": 1.3}, {"u": "López Mateos", "d": "Ecosonografía", "n": 477, "l": 5, "pct": 1.0}, {"u": "Medicina Preventiva", "d": "Ecosonografía", "n": 638, "l": 3, "pct": 0.5}, {"u": "Medicina Preventiva", "d": "Servicios Especiales", "n": 1133, "l": 5, "pct": 0.4}, {"u": "Medicina Preventiva", "d": "Cardiología", "n": 706, "l": 3, "pct": 0.4}], "ampl": [{"e": 0, "rest": 128, "cumpl": 98.51}, {"e": 15, "rest": 87, "cumpl": 98.99}, {"e": 30, "rest": 70, "cumpl": 99.18}, {"e": 45, "rest": 53, "cumpl": 99.38}, {"e": 60, "rest": 43, "cumpl": 99.5}, {"e": 90, "rest": 34, "cumpl": 99.6}, {"e": 120, "rest": 29, "cumpl": 99.66}, {"e": 240, "rest": 27, "cumpl": 99.69}], "focal": [{"u": "López Mateos", "d": "Radiología", "h": 3.0, "e": 60, "n": 408, "l": 22, "pct": 5.4, "ev": 19, "pct2": 0.7}, {"u": "Acueducto", "d": "Radiología", "h": 3.0, "e": 60, "n": 152, "l": 14, "pct": 9.2, "ev": 13, "pct2": 0.7}, {"u": "López Mateos", "d": "Densitometría", "h": 1.0, "e": 30, "n": 194, "l": 7, "pct": 3.6, "ev": 4, "pct2": 1.5}, {"u": "Acueducto", "d": "Tomografía Axial Computada", "h": 5.0, "e": 60, "n": 74, "l": 4, "pct": 5.4, "ev": 4, "pct2": 0.0}, {"u": "Guadalupe", "d": "Ecosonografía", "h": 3.0, "e": 90, "n": 52, "l": 4, "pct": 7.7, "ev": 4, "pct2": 0.0}], "focal_tot": {"evita": 44, "mueve": 880, "cumpl": 99.02}, "rx": {"<15h": {"n": 453, "l": 19, "pct": 4.2}, "15–16h": {"n": 142, "l": 12, "pct": 8.5}, "17–19h": {"n": 124, "l": 8, "pct": 6.5}, "≥20h": {"n": 50, "l": 0, "pct": 0.0}}, "angel": {"tarde": 20, "acu_rx": 11, "p1516": 15, "d27": 10, "cola_med": 5.0, "cola_p90": 12}, "bitacora": {"con": 59, "cats": [["Interpretado tarde (sin causa)", 32], ["Cobertura / carga del radiólogo", 11], ["Sin motivo capturado", 7], ["Sistema / imágenes / Exa", 6], ["Calidad / modificaciones", 3]]}};
+function renderAtrasos(){
+  const A=ATRASOS_NOV, k=A.kpi, pc=(a,b)=>(a/b*100).toFixed(1)+'%';
+  const kp=(lab,val,foot,col)=>`<div class="card kpi"><div class="k-label">${lab}</div><div class="k-value"${col?` style="color:${col}"`:''}>${val}</div><div class="k-foot">${foot}</div></div>`;
+  document.getElementById('atr-kpis').innerHTML =
+    kp('Entregados tarde', fmt(k.tarde), `${pc(k.tarde,k.total)} de ${fmt(k.total)} · mediana ${k.med} min tarde · ${k.just} más justificados en AU`,'var(--bad)')+
+    kp('Firma del radiólogo tarde', fmt(k.firma_rad), `${pc(k.firma_rad,k.tarde)} de los entregados tarde · el cuello de botella`)+
+    kp('Se evitaban con +1 h', fmt(k.evita60), `${pc(k.evita60,k.tarde)} · se pasaron por una hora o menos`,'var(--ok)')+
+    kp('Atraso de más de 2 h', fmt(k.largo), 'no se resuelven ampliando: necesitan acción en el proceso');
+  barChart(document.getElementById('atr-etapas'), A.etapas, 'var(--bad)', {
+    colorFn:(v,d)=>d.name.startsWith('Radiólogo')?'var(--bad)':'var(--warn)',
+    tip:d=>`<b>${d.desc}</b> · ${fmt(d.v)} estudios · ${pc(d.v,k.tarde)}`});
+  const e=A.etapas, sig=e[0].v+e[4].v;
+  document.getElementById('atr-etapas-nota').innerHTML =
+    `En <b>${e[0].v} de ${k.tarde}</b> (${pc(e[0].v,k.tarde)}) el radiólogo firmó en Exa después de la promesa; de los ${fmt(95)} que se pudieron cruzar con Exa son 3 de cada 4. `+
+    `Solo <b>${e[2].v}</b> se firmaron a tiempo y se atrasaron en el ensobretado (7 de ellos esperando a otro estudio del mismo paquete con envío «Total») y <b>${e[4].v}</b> se firmaron a tiempo pero llegaron tarde a SIO. `+
+    `Otros <b>${e[1].v}</b> se interpretan fuera de Exa (Cardiología, Servicios Especiales, Medicina Nuclear, Densitometría de otras áreas) y su resultado llegó tarde a SIO. `+
+    `<b>Conclusión: el cuello de botella es la interpretación/firma, no el ensobretado ni la entrega.</b>`;
+
+  document.getElementById('atr-rads').innerHTML =
+    '<thead><tr><th>Radiólogo (Exa)</th><th>Firmados con promesa</th><th>Firmados tarde</th><th>%</th><th>Entregados tarde</th></tr></thead><tbody>'+
+    A.rads.map(r=>`<tr class="${r.pct>=5?'atr-hi':''}"><td>${r.r}</td><td class="d">${fmt(r.n)}</td><td class="d">${fmt(r.ls)}</td><td class="d">${r.pct.toFixed(1)}%</td><td class="d">${fmt(r.ld)}</td></tr>`).join('')+'</tbody>';
+  const rc=(v)=>v>=3?'var(--bad)':(v>=2?'var(--warn)':'var(--ok)');
+  barChart(document.getElementById('atr-dias'), A.dias, 'var(--ok)', {fmt:v=>v.toFixed(1)+'%', colorFn:v=>rc(v), tip:d=>`<b>${d.name}</b> · ${d.l} de ${fmt(d.n)} entregados tarde (${d.v.toFixed(2)}%)`});
+  barChart(document.getElementById('atr-horas'), A.horas, 'var(--ok)', {fmt:v=>v.toFixed(1)+'%', colorFn:v=>rc(v), tip:d=>`<b>Promesa ${d.name}</b> · ${d.l} de ${fmt(d.n)} entregados tarde (${d.v.toFixed(2)}%)`});
+  document.getElementById('atr-ud').innerHTML =
+    '<thead><tr><th>Unidad</th><th>Departamento</th><th>Estudios</th><th>Entregados tarde</th><th>%</th></tr></thead><tbody>'+
+    A.ud.map(r=>`<tr class="${r.pct>=5?'atr-hi':''}"><td>${r.u}</td><td>${r.d}</td><td class="d">${fmt(r.n)}</td><td class="d">${r.l}</td><td class="d">${r.pct.toFixed(1)}%</td></tr>`).join('')+'</tbody>';
+  const rx=A.rx, an=A.angel;
+  document.getElementById('atr-cuando-nota').innerHTML =
+    `<b>Gonzalez Hernandez, Angel Erik Axel</b> firma tarde el <b>8.8%</b> de sus estudios con promesa, contra 0–4.8% del resto: ${an.tarde} entregados tarde, ${an.acu_rx} de ellos Radiología de Acueducto y ${an.p1516} con promesa entre 15:00 y 16:59. `+
+    `En Radiología de López Mateos y Acueducto la tasa sube con la hora de la promesa: ${rx['<15h'].pct}% antes de las 15:00, <b>${rx['15–16h'].pct}%</b> de 15:00 a 16:59, <b>${rx['17–19h'].pct}%</b> de 17:00 a 19:59 y ${rx['≥20h'].pct}% a las 20:00 o después. `+
+    `Los <b>lunes</b> se entrega tarde el 2.6% (rezago del fin de semana), el triple que los miércoles (0.8%); las promesas de las <b>9:00</b> (estudios hechos la tarde anterior) y de las <b>17:00–19:00</b> son las más riesgosas, mientras que las de las 20:00 casi nunca fallan (0.4%).`;
+
+  const dias=[
+    ['Viernes 27 nov · 16 entregados tarde',`10 de Acueducto, 9 de Radiología. <b>Gonzalez Hernandez, Angel Erik Axel</b> firmó tarde 10 estudios con promesa de 15:00 a 16:30 (14 a 49 min tarde): al recibirlos tenía <b>15 a 21 estudios en cola</b>, cuando su cola normal es de ${an.cola_med} (P90 ${an.cola_p90}). Cuatro Rx de Acueducto con promesa 16:30 se recibieron a las 14:21–14:32 y se firmaron a las 17:07–17:14. Bitácora: «Interpretado tarde por falta de médicos» (López Mateos) y «Sin interpretar a tiempo» (Acueducto).`],
+    ['Lunes 9 nov · 19 entregados tarde','Rezago del fin de semana. 6 estudios de Medicina Preventiva de un mismo paquete (envío «Total», misma IdCita) con promesa 20:00 se entregaron al día siguiente a las 16:40: 5 ya estaban firmados en SIO antes de la promesa (3 desde el sábado 7), pero el paquete esperó la Evaluación Oftalmológica, firmada hasta el martes 10 a las 16:39. En Acueducto, 7 atrasos repartidos entre 5 radiólogos (7 a 36 min tarde).'],
+    ['Martes 10 nov · 11 entregados tarde','Promesas de 9:00–10:40 para estudios recibidos la tarde anterior (Aranda De La Llata: recibidos 13:37–13:45 del día 9, firmados 9:10 del 10) y Clínica de la Mujer con 14 estudios en cola de Torres De Anda a la hora de la promesa (10:30).'],
+    ['Lunes 30 nov · 9 entregados tarde','Densitometría de Clínica de la Mujer con promesa 20:55 firmada al día siguiente a las 7:03 (Sulvaran Aguirre), 2 nunca recibidos, y Gonzalez Hernandez de nuevo con promesa 15:00–16:30 (13 en cola).'],
+    ['Jueves 12 nov · 8 entregados tarde','Densitometría de López Mateos con 24 estudios en cola de Venegas Ponce a la hora de la promesa (12:00, firmada 13:36), Rx de López Mateos por Gonzalez Hernandez (18:00–18:30) y 2 de Servicios Especiales de Medicina Preventiva entregados 40 h tarde (se atrasó la firma en SIO).']];
+  document.getElementById('atr-criticos').innerHTML = dias.map(([t,d])=>`<div class="atr-dia"><b class="t">${t}</b><div class="line-note" style="margin-top:4px">${d}</div></div>`).join('');
+
+  document.getElementById('atr-ampl').innerHTML =
+    '<thead><tr><th>Ampliación</th><th>Seguirían tarde</th><th>Cumplimiento</th></tr></thead><tbody>'+
+    A.ampl.map(r=>`<tr${r.e===60?' style="font-weight:600"':''}><td>${r.e?'+'+(r.e<60?r.e+' min':(r.e/60)+' h'):'Actual'}</td><td class="d">${r.rest}</td><td class="d">${r.cumpl.toFixed(2)}%</td></tr>`).join('')+'</tbody>';
+  const ft=A.focal_tot;
+  document.getElementById('atr-focal').innerHTML =
+    '<thead><tr><th>Unidad · departamento</th><th>Tiempo actual</th><th>Tarde</th><th>Propuesta</th><th>Evita</th><th>Tarde después</th></tr></thead><tbody>'+
+    A.focal.map(r=>`<tr><td>${r.u} · ${r.d==='Tomografía Axial Computada'?'Tomografía':r.d}</td><td class="d">${r.h} h</td><td class="d">${r.l} (${r.pct}%)</td><td class="d"><b>+${r.e<60?r.e+' min':(r.e/60)+' h'}</b></td><td class="d">${r.ev}</td><td class="d">${r.pct2}%</td></tr>`).join('')+'</tbody>';
+  document.getElementById('atr-focal-nota').innerHTML =
+    `Solo cambia la promesa de <b>${fmt(ft.mueve)}</b> estudios (10% del mes) y evita <b>${ft.evita}</b> atrasos: el cumplimiento de noviembre habría pasado de 98.5% a <b>${ft.cumpl.toFixed(1)}%</b>. Una ampliación general de +1 h evita más (85) pero mueve la promesa de los 8,577 estudios. Pasando de 2 h ya casi no mejora: los 29 restantes llevan horas o días de atraso.`;
+  const acc=[
+    ['Reforzar la interpretación de Rx en la tarde (López Mateos y Acueducto).',`Es donde más se atrasa: ${rx['15–16h'].pct}% con promesa de 15:00–16:59 y ${rx['17–19h'].pct}% de 17:00–19:59. Si no hay más radiólogos, ampliar el Tiempo de Entrega de Rx de 3 h a 4 h (evita 32 de 36 atrasos de Rx con promesa a 3 h).`],
+    ['Redistribuir la carga de Gonzalez Hernandez, Angel Erik Axel.',`Firma tarde el 8.8% (resto ≤4.8%) y carga Rx de Acueducto, Rx de López Mateos, Tomografía y Densitometría a la vez. Regla operativa: cuando la cola de un radiólogo pase de 12 estudios (su P90 normal), reasignar los Rx con promesa en las siguientes 2 h. El 27 nov tuvo 15–21.`],
+    ['Lunes y promesas de las 9:00.','Los lunes se entrega tarde 2.6% (triple que los miércoles) y las promesas de las 9:00 un 2.7%: son estudios del fin de semana o de la tarde anterior. Asignar un radiólogo a liberar ese rezago a primera hora o fijar la promesa de los estudios de la tarde/fin de semana a las 11:00.'],
+    ['Paquetes con envío «Total» (Medicina Preventiva).','7 estudios firmados a tiempo se entregaron tarde esperando a otro estudio del mismo paquete, y 12 de los 29 atrasos de más de 2 h son de Medicina Preventiva. Calcular la promesa del paquete con su estudio más lento o permitir entrega parcial.'],
+    ['No prometer después de la última firma disponible.','Densitometría de Clínica de la Mujer con promesa 20:55 y Resonancias de Acueducto/Chamizal con promesa 18:35–19:30 se firmaron al día siguiente (10 a 19 h tarde). Si el estudio termina después de cierta hora, la promesa debe ser al día siguiente.'],
+    ['Capturar la causa en la bitácora.',`Solo ${A.bitacora.con} de 128 atrasos tienen motivo y ${A.bitacora.cats[0][1]} dicen solo «interpretado tarde» sin causa. Pedir una causa de lista (cobertura, carga, sistema/imágenes, calidad) para medir el efecto de cada acción.`]];
+  document.getElementById('atr-acciones').innerHTML = '<ol>'+acc.map(([t,d])=>`<li><b>${t}</b> ${d}</li>`).join('')+'</ol>';
+  document.getElementById('atr-metodo').innerHTML =
+    '<b>Cómo se calculó.</b> Entregado tarde = A—F negativo o sin Fecha Recibe Entregas, sin justificación en la columna AU (mismo criterio del indicador). Cada estudio se cruzó con Exa por IdCita y descripción (95 de 128) para saber quién firmó, cuándo y cuánta cola tenía. La etapa es el primer paso cuya fecha quedó después de la promesa: firma en Exa, Transcrito [C], Firma [D], Ensobretado [E] o Recibe Entregas [F]. La simulación supone que la ampliación no cambia el ritmo de trabajo; un atraso se evita si sus minutos tarde son menores o iguales a la ampliación.';
+}
 /* ===== Motivos de incumplimiento por unidad/departamento/horario (octubre 2026) =====
    Fuente: Rojos_7.csv (bitácora de calidad, columnas Cita/Paciente/Estudio/Motivo) cruzado
    por IdCita contra el reporte general de octubre 2026 para obtener departamento,
