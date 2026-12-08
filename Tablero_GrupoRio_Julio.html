@@ -766,7 +766,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvet
 
         <div class="card" style="margin-bottom:16px">
           <h3>Chequeos semanal</h3>
-          <p class="csub">Objetivo 1 ≥ 95% · Objetivo 2 ≥ 98%</p>
+          <p class="csub">Objetivo 1 ≥ 95% (verde punteada) · Objetivo 2 ≥ 98% (azul punteada) · etiqueta roja = bajo su meta</p>
           <div id="rs-line-chq"></div>
           <div class="legend" id="rs-line-chq-leg" style="margin-top:6px"></div>
 
@@ -5497,16 +5497,65 @@ const CHQ_MESN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov
 const CHQ_LARGO={Ene:'enero',Feb:'febrero',Mar:'marzo',Abr:'abril',May:'mayo',Jun:'junio',Jul:'julio',Ago:'agosto',Semestre:'enero – junio 2026',S28:'semana 28 · 6–12 jul',S29:'semana 29 · 13–19 jul',S30:'semana 30 · 20–26 jul',S31:'semana 31 · 27 jul–2 ago',S32:'semana 32 · 3–9 ago',S33:'semana 33 · 10–16 ago',S34:'semana 34 · 17–23 ago',S35:'semana 35 · 24–30 ago',S36:'semana 36 · 31 ago–6 sep',S37:'semana 37 · 7–13 sep',S38:'semana 38 · 14–20 sep',S39:'semana 39 · 21–27 sep',Sep:'septiembre',S40:'semana 40 · 28 sep–4 oct',S41:'semana 41 · 5–11 oct',S42:'semana 42 · 12–18 oct',S43:'semana 43 · 19–25 oct',Oct:'octubre',S44:'semana 44 · 26 oct–1 nov',S45:'semana 45 · 2–8 nov',Nov:'noviembre',S46:'semana 46 · 9–15 nov',S47:'semana 47 · 16–22 nov',S48:'semana 48 · 23–29 nov'};
 function chqCol(v,meta){ return v>=meta?'#2E7550':(v>=meta-3?'#C08A2E':'#B4432F'); }
 
+/* Chequeos: mismo formato que Indicador por mes (etiqueta en cada punto, roja si queda
+   bajo su meta; metas punteadas). Dos series con metas distintas (Obj. 1 ≥95, Obj. 2 ≥98):
+   en cada mes la etiqueta del valor más alto va arriba y la del más bajo abajo; si coinciden,
+   una sola etiqueta. En vista semanal solo se etiquetan la última semana, la mejor y la peor. */
+function chqLabeledChart(el, labels, series, opt){
+  opt=opt||{};
+  const n=labels.length, W=opt.W||900, H=opt.H||310, padL=38, padR=24, padT=34, padB=38;
+  const all=series.flatMap(s=>s.vals).filter(v=>v!=null);
+  if(!all.length){ el.innerHTML='<div class="empty">Sin datos.</div>'; return; }
+  let lo=Math.min(...all,...series.map(s=>s.target)), hi=Math.max(...all,...series.map(s=>s.target));
+  const span=(hi-lo)||1; lo-=span*0.2; hi=Math.min(hi+span*0.2, 100+span*0.2);
+  const x=i=> padL + i*((W-padL-padR)/((n-1)||1));
+  const y=v=> padT + (1-(v-lo)/(hi-lo))*(H-padT-padB);
+  const fv=v=> v>=99.95?'100':v.toFixed(1);
+  const path=a=>{let d='',st=false; a.forEach((v,i)=>{ if(v==null){st=false;return;} d+=(st?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; st=true;}); return d;};
+  const metas=series.map(s=>`<line x1="${padL}" y1="${y(s.target)}" x2="${W-padR}" y2="${y(s.target)}" stroke="${s.color}" stroke-width="1.4" stroke-dasharray="6 5" stroke-opacity="0.55"/><text x="${padL-8}" y="${y(s.target)+4}" text-anchor="end" font-size="11.5" font-weight="600" fill="${s.color}">${s.target}%</text>`).join('');
+  let show;
+  if(n<=14) show=series.map(s=>new Set(s.vals.map((v,i)=>v==null?-1:i).filter(i=>i>=0)));
+  else show=series.map(s=>{ const nn=s.vals.map((v,i)=>[i,v]).filter(p=>p[1]!=null); if(!nn.length) return new Set();
+    const mx=nn.reduce((a,b)=>b[1]>a[1]?b:a), mn=nn.reduce((a,b)=>b[1]<a[1]?b:a); return new Set([nn[nn.length-1][0],mx[0],mn[0]]); });
+  const lbl=(xx,yy,v,col,anchor)=>`<text x="${xx}" y="${yy}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="${col}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round">${fv(v)}</text>`;
+  let labelsSvg='';
+  for(let i=0;i<n;i++){
+    const ax = i===0?'start':(i===n-1?'end':'middle'), xx = i===0?x(i)-3:(i===n-1?x(i)+3:x(i));
+    const pts=series.map((s,k)=>({k,v:s.vals[i],t:s.target,c:s.color})).filter(p=>p.v!=null && show[p.k].has(i));
+    if(!pts.length) continue;
+    const col=p=> p.v<p.t ? 'var(--bad)' : 'var(--ink)';
+    if(pts.length===2 && Math.abs(pts[0].v-pts[1].v)<0.05){
+      const bad=pts.some(p=>p.v<p.t); labelsSvg+=lbl(xx,y(pts[0].v)-12,pts[0].v,bad?'var(--bad)':'var(--ink)',ax); continue; }
+    pts.sort((a,b)=>b.v-a.v);
+    pts.forEach((p,j)=>{ const vs=series[p.k].vals, pv=vs[i-1], nv=vs[i+1];
+      const isMin = pv!=null && nv!=null && pv>p.v && nv>p.v;
+      const below = pts.length===2 ? j===1 : isMin;
+      labelsSvg+=lbl(xx, below? y(p.v)+21 : y(p.v)-12, p.v, col(p), ax); });
+  }
+  const lines=series.map(s=>`<path d="${path(s.vals)}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" data-draw/>`).join('');
+  const rr=n>18?2.8:4.2;
+  const dots=series.map(s=>s.vals.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="${rr}" fill="var(--panel)" stroke="${s.color}" stroke-width="2.2" data-i="${i}"/>`).join('')).join('');
+  const ticks=n<=14?new Set(labels.map((_,i)=>i)):evenTickIdx(n,13);
+  const xlab=labels.map((L,i)=>ticks.has(i)?`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="12.5" fill="var(--muted)">${L}</text>`:'').join('');
+  const guide=`<line class="chart-guide" x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}"/><rect class="chart-hover" x="${padL}" y="${padT}" width="${Math.max(0,W-padL-padR)}" height="${Math.max(0,H-padT-padB)}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${metas}${lines}<g data-fade>${dots}${labelsSvg}</g>${xlab}${guide}</svg>`;
+  animateLines(el);
+  addChartCrosshair(el, {W, padL, padR, n, tip: i=>{
+    const parts=series.filter(s=>s.vals[i]!=null).map(s=>`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.color};margin-right:5px"></span>${s.name}: ${s.vals[i].toFixed(1)}%`+(s.vals[i]<s.target?` <b style="color:var(--bad)">bajo meta</b>`:''));
+    return parts.length?`<b>${labels[i]}</b>`+(opt.ns&&opt.ns[i]!=null?` · ${fmt(opt.ns[i])} estudios`:'')+'<br>'+parts.join('<br>'):'';
+  }});
+}
+
 function renderChqSerie(){
   const s=chqSerie, sem=chqMode==='sem';
   const labels = sem?s.semanas:s.meses;
-  const series=[{name:'Objetivo 1 · ≤ 4 días', color:'#2E7550', vals:sem?s.o1s:s.o1m},
-                {name:'Objetivo 2 · ≥ 1 día antes', color:'#1F5FA8', vals:sem?s.o2s:s.o2m}];
-  multiLineChart(document.getElementById('chq-serie'), labels, series, '%', 'D');
+  const series=[{name:'Objetivo 1 · ≤ 4 días', color:'#2E7550', vals:sem?s.o1s:s.o1m, target:95},
+                {name:'Objetivo 2 · ≥ 1 día antes', color:'#1F5FA8', vals:sem?s.o2s:s.o2m, target:98}];
+  chqLabeledChart(document.getElementById('chq-serie'), labels, series, {ns: sem?s.ns:s.nm});
   document.getElementById('chq-serie-leg').innerHTML=trLegend(series);
   const n=(sem?s.ns:s.nm).reduce((a,b)=>a+b,0);
   document.getElementById('chq-serie-sub').textContent =
-    `Objetivo 1 ≥ 95% · Objetivo 2 ≥ 98% · vista ${sem?`semanal (S1–${chqSerie.semanas[chqSerie.semanas.length-1]})`:`mensual (ene–${CHQ_LARGO[chqSerie.meses[chqSerie.meses.length-1]].slice(0,3)})`} · ${fmt(n)} estudios`;
+    `Objetivo 1 ≥ 95% (verde punteada) · Objetivo 2 ≥ 98% (azul punteada) · etiqueta roja = bajo su meta · vista ${sem?`semanal (S1–${chqSerie.semanas[chqSerie.semanas.length-1]})`:`mensual (ene–${CHQ_LARGO[chqSerie.meses[chqSerie.meses.length-1]].slice(0,3)})`} · ${fmt(n)} estudios`;
 }
 
 function renderChq(){
@@ -6033,7 +6082,7 @@ function renderResumen(){
     {name:'Objetivo 1 · ≤ 4 días', color:'#2E7550', vals: chqSerie.o1s},
     {name:'Objetivo 2 · ≥ 1 día antes', color:'#1F5FA8', vals: chqSerie.o2s}
   ];
-  multiLineChart(document.getElementById('rs-line-chq'), chqSerie.semanas, chqSeriesData, '%', 'D');
+  chqLabeledChart(document.getElementById('rs-line-chq'), chqSerie.semanas, chqSeriesData.map((d,k)=>({...d, target:k?98:95})), {ns: chqSerie.ns});
   document.getElementById('rs-line-chq-leg').innerHTML = trLegend(chqSeriesData);
 
   const distEl = document.getElementById('rs-chq-dias'), distNote = document.getElementById('rs-chq-dias-note');
