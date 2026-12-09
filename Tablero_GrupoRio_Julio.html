@@ -3017,7 +3017,7 @@ dash.calc('carga_hora', {
       <section class="view" id="efectividad">
         <div class="page-head">
           <h1>Efectividad</h1>
-          <p>Efectividad vs incidencias internas <span class="badge">Enero – septiembre 2026</span></p>
+          <p>Efectividad vs incidencias internas <span class="badge">Enero – noviembre 2026</span></p>
         </div>
 
         <div class="seg" id="eff-seg" style="margin-bottom:16px">
@@ -3031,7 +3031,7 @@ dash.calc('carga_hora', {
           <div class="card-head">
             <div>
               <h3>Efectividad por colaborador</h3>
-              <p class="csub">Enero – septiembre 2026 (Graciela Cortés a julio) · 1 − errores / estudios · escala recortada 99.5 – 100% · <span id="eff-den"></span></p>
+              <p class="csub">Enero – noviembre 2026 (Laura García a septiembre, Graciela Cortés a julio) · 1 − errores / estudios · escala recortada 99.5 – 100% · <span id="eff-den"></span></p>
             </div>
             <div class="k-value" id="eff-global" style="font-size:26px">—</div>
           </div>
@@ -3042,12 +3042,12 @@ dash.calc('carga_hora', {
         <div class="grid two" style="margin-bottom:16px">
           <div class="card">
             <h3>Tipo de error</h3>
-            <p class="csub">Los 28 registros confirmados de 2026 (ene–sep)</p>
+            <p class="csub">Los 36 registros de 2026 (ene–nov)</p>
             <div class="bars" id="eff-tipos"></div>
           </div>
           <div class="card">
             <h3>Errores por mes</h3>
-            <p class="csub">Registro de incidencias internas · confirmados a septiembre</p>
+            <p class="csub">Inconsistencias internas · enero a noviembre 2026</p>
             <div id="eff-mes"></div>
           </div>
         </div>
@@ -3058,14 +3058,14 @@ dash.calc('carga_hora', {
         <div class="eff-tab" data-t="incidencias" style="display:none">
         <div class="card" style="margin-bottom:16px">
           <h3>Incidencias por colaborador</h3>
-          <p class="csub" id="incc-sub">Registro de incidencias · enero-junio vs. septiembre vs. octubre 2026</p>
+          <p class="csub" id="incc-sub">Registro de incidencias · enero-junio, septiembre, octubre y noviembre 2026</p>
           <div id="bars-inc-colab"></div>
           <div class="line-note" style="margin-top:10px" id="incc-nota"></div>
         </div>
 
         <div class="card" style="margin-bottom:16px">
           <h3>Faltas e incapacidades</h3>
-          <p class="csub" id="falt-sub">Registro de asistencia · julio–octubre 2026 · clic en un colaborador para ver el detalle</p>
+          <p class="csub" id="falt-sub">Registro de asistencia · julio–noviembre 2026 · clic en un colaborador para ver el detalle</p>
           <div id="falt-list"></div>
           <div class="eff-detail" id="falt-detail"></div>
           <div class="line-note" style="margin-top:10px" id="falt-nota"></div>
@@ -4973,35 +4973,39 @@ function renderAnalisis(){
     `</ul>`;
 }
 
-/* ===== Efectividad (incidencias internas · ene–jun 2026) ===== */
+/* ===== Efectividad (inconsistencias internas · ene–nov 2026) ===== */
 const effRows = [
-  {n:'Hugo Tabares',      lg:'hugotm',     e:4, d:4222, f:'SIO', cut:9},
-  {n:'Laura García',      lg:'lauragg',    e:6, d:3802, f:'SIO', cut:9},
-  {n:'Mónica Anaya',      lg:'monicaac',   e:2, d:3429, f:'SIO', cut:9},
-  {n:'Néstor González',   lg:'nestorgm',   e:1, d:1673, f:'SIO', cut:9},
-  {n:'Iván Enríquez',     lg:'manuelev',   e:3, d:887,  f:'SIO', cut:9},
-  {n:'Estefanía Martínez',lg:'sandrama',   e:2, d:1217, f:'SIO', cut:9},
-  {n:'Graciela Cortés',   lg:'gracielacv', e:1, d:3332, f:'Chequeos', cut:7},
-  {n:'Samanta Mora',      lg:'Mora Ponce Samanta Noemi',    e:2, d:17073, f:'Entregas', cut:9},
-  {n:'Oswaldo Ríos',      lg:'Rios Meza Oswaldo Josue',     e:4, d:8452,  f:'Entregas', cut:9},
-  {n:'Heli Janette',      lg:'Perez Rodriguez Heli Janette',e:1, d:3905,  f:'Entregas', cut:9},
-  {n:'Alberto Valdez',    lg:'albertova',  e:2, d:718,    f:'Chequeos', cut:9},
-  {n:'Casandra Ceballos', lg:'casandracr', e:0, d:692.5,  f:'Chequeos', cut:9},
-  {n:'Mayra Gallegos',    lg:'mayrage',    e:0, d:182.5,  f:'Chequeos', cut:9}
+  /* e = errores ene–nov; d = estudios acumulados; eN/dN = solo noviembre (para el % del mes) */
+  {n:'Hugo Tabares',      lg:'hugotm',     e:5, d:5019,  f:'SIO', cut:11, eN:1, dN:518},
+  {n:'Laura García',      lg:'lauragg',    e:6, d:3802,  f:'SIO', cut:9,  eN:0, dN:null},
+  {n:'Mónica Anaya',      lg:'monicaac',   e:3, d:4178,  f:'SIO', cut:11, eN:1, dN:332},
+  {n:'Néstor González',   lg:'nestorgm',   e:1, d:2344,  f:'SIO', cut:11, eN:0, dN:348},
+  {n:'Iván Enríquez',     lg:'manuelev',   e:6, d:1404,  f:'SIO', cut:11, eN:3, dN:252},
+  {n:'Estefanía Martínez',lg:'sandrama',   e:2, d:1862,  f:'SIO', cut:11, eN:0, dN:296},
+  {n:'Graciela Cortés',   lg:'gracielacv', e:1, d:3332,  f:'Chequeos', cut:7, eN:0, dN:null},
+  {n:'Samanta Mora',      lg:'Mora Ponce Samanta Noemi',    e:2, d:21320, f:'Entregas', cut:11, eN:0, dN:2015},
+  {n:'Oswaldo Ríos',      lg:'Rios Meza Oswaldo Josue',     e:6, d:10300, f:'Entregas', cut:11, eN:0, dN:910},
+  {n:'Heli Janette',      lg:'Perez Rodriguez Heli Janette',e:1, d:3905,  f:'Entregas', cut:11, eN:0, dN:null},
+  {n:'Alberto Valdez',    lg:'albertova',  e:2, d:925,    f:'Chequeos', cut:11, eN:0, dN:122},
+  {n:'Casandra Ceballos', lg:'casandracr', e:0, d:898.5,  f:'Chequeos', cut:11, eN:0, dN:110},
+  {n:'Mayra Gallegos',    lg:'mayrage',    e:1, d:368.5,  f:'Chequeos', cut:11, eN:0, dN:95}
 ];
 const effTipos = [
-  {name:'Error ortográfico',v:4},{name:'Error en interpretación',v:5},
-  {name:'Error de RM 1,5 / 3,0',v:3},{name:'Error de médico intérprete',v:1},
+  {name:'Error en interpretación',v:5},{name:'Error ortográfico',v:4},
+  {name:'Error de RM 1,5 / 3,0',v:4},{name:'Error de transcripción',v:3},
+  {name:'Error de médico intérprete',v:1},
   {name:'Error en etiqueta',v:1},{name:'Omite dato de mCi',v:1},
   {name:'Datos incorrectos en orden',v:1},{name:'Omite disco en estudio',v:1},
-  {name:'Faltó firma gammagrama',v:1},{name:'Error de transcripción',v:1},
+  {name:'Faltó firma gammagrama',v:1},
   {name:'Pasa estudio sin interpretación',v:1},{name:'Pone Birads en lugar de Tirads',v:1},
   {name:'No especifica sobrepeso por musculatura',v:1},{name:'Pasa estudio con médico incorrecto',v:1},
   {name:'Se añade palabra después de punto final',v:1},{name:'Hoja membretada solo en primera página',v:1},
   {name:'Firma de otro médico',v:1},{name:'Pasa estudio con error en empresa',v:1},
-  {name:'Se inserta interpretación de otro paciente',v:1}
+  {name:'Se inserta interpretación de otro paciente',v:1},{name:'Se pasa Secsal como particular',v:1},
+  {name:'Estudio con sexo incorrecto',v:1},{name:'Se guarda estudio con otro internista',v:1},
+  {name:'Se unifica párrafo de próstata y columna',v:1},{name:'Deja errores de subrayado y signos de interrogación',v:1}
 ];
-const effMes = [{name:'Ene',v:2},{name:'Feb',v:0},{name:'Mar',v:3},{name:'Abr',v:5},{name:'May',v:1},{name:'Jun',v:3},{name:'Jul',v:4},{name:'Ago',v:5},{name:'Sep',v:5}];
+const effMes = [{name:'Ene',v:2},{name:'Feb',v:0},{name:'Mar',v:3},{name:'Abr',v:5},{name:'May',v:1},{name:'Jun',v:3},{name:'Jul',v:4},{name:'Ago',v:5},{name:'Sep',v:7},{name:'Oct',v:1},{name:'Nov',v:5}];
 const EFF_FLOOR = 99.5;
 
 function effList(el, rows){
@@ -5039,56 +5043,39 @@ function renderEfect(){
            {fmt:v=>v, tip:d=>`<b>${d.name}</b> · ${d.v} caso${d.v===1?'':'s'}`});
   vbarChart(document.getElementById('eff-mes'), effMes, 'var(--c-sede)');
   document.getElementById('eff-nota').innerHTML =
-    '<b>Fuente.</b> Hoja «Hoja2» de <i>Registro de incidencias.xlsx</i> '+
-    '(SharePoint · Documentos/Importante; antes identificado como «Inconsistencias internas.xlsx», nombre corregido). Trae '+
-    '<b>28 incidencias confirmadas en 2026</b> («Procesar» = Sí) — se sumaron las 2 de <b>Alberto Valdez</b> (8 y 20 abr). '+
-    'El <b>grupo de Entregas</b> (Samanta, Oswaldo, Heli) y el equipo de <b>Chequeos médicos</b> (Alberto/Beto, Casandra, Mayra) '+
-    'ya cerraban sobre <b>enero–septiembre</b>: a los denominadores de julio se les sumó agosto y septiembre completos, vía '+
-    '«Usuario Recibe Entregas» del export <i>Tiempo promesa de entrega</i> (Samanta +2,180 ago / +2,221 sep, Oswaldo +979 ago / '+
-    '+905 sep, Heli sin actividad) y la columna «Transcriptor» de Chequeos médicos (Beto +68 ago / +67 sep, Casandra +71 ago / '+
-    '+70 sep, Mayra +58 ago / +69 sep — septiembre se había estimado antes en +45/+50/+48 sin el reporte final; con '+
-    '<i>Reporte_Septiembre_Final.ods</i> ya en mano se corrigió al conteo real). Quedaron confirmadas y ya pesan en la '+
-    'efectividad: <b>Samanta Mora</b> (24 ago, «Pasa estudio con error en empresa») y <b>Oswaldo Ríos</b> (08, 21 y 23 sep). '+
-    'El <b>grupo SIO</b> (Hugo Tabares, Laura García, Mónica Anaya, Néstor González, Iván Enríquez, Estefanía Martínez) ya '+
-    'cierra también sobre <b>enero–septiembre</b>: a los denominadores de julio se les sumó agosto y septiembre con el export '+
-    'propio de Productividad de Transcripción de cada cuenta (estudios transcritos) — Hugo +310 ago / +291 sep, Laura +348 ago / '+
-    '+367 sep, Mónica +285 ago / +293 sep, Néstor +199 ago / +211 sep, Iván +142 ago / +203 sep (a Néstor y '+
-    'Iván se les restaron filas de otros meses mezcladas sin separador en su bitácora, detectadas por la columna '+
-    '«Fecha»). '+
-    '<b>Estefanía Martínez</b> es un caso especial: su archivo solo trae interpretaciones de SIO del 22 de septiembre al 8 de '+
-    'octubre (nada de agosto, ni del 1 al 21 de septiembre), así que a su denominador solo se le sumaron esas <b>+74</b> '+
-    'interpretaciones de septiembre (agosto queda en +0 por falta de registro). Quedaron confirmadas y ya pesan en la '+
-    'efectividad: <b>Hugo Tabares</b> (07 ago), <b>Laura García</b> (09 ago, 18 ago, 23 sep ×2), <b>Mónica Anaya</b> (11 sep) '+
-    'e <b>Iván Enríquez</b> (14 sep) — todas ya contaban en «Tipo de error» y «Errores por mes» desde antes, marcadas '+
-    '«posterior al cierre», y ahora también entran en el % individual de cada uno. '+
-    '<b>Graciela Cortés</b> se reclasificó de SIO a <b>Chequeos médicos</b> (su incidencia es de chequeos, no de transcripción '+
-    'SIO) y sigue con denominador de <b>enero–julio</b>: no aparece como Transcriptor ni como Médico Internista en los '+
-    'reportes de agosto ni de septiembre, así que no hay con qué cerrarla todavía — falta confirmar bajo qué nombre o rol '+
-    'se le atribuyen sus chequeos. '+
-    'Queda <b>1 fila sin confirmar</b> — Mayra Gallegos (06 oct, «Se guarda estudio con otro internista») — fuera de todos los '+
-    'conteos hasta que se marque «Procesar». '+
-    'El denominador es el total de estudios del colaborador en SIO, salvo Samanta, Oswaldo y Heli, que van contra Usuario Recibe '+
-    'Entregas, y Alberto, Casandra, Mayra y Graciela, que van contra chequeos transcritos. '+
-    'Para <b>Alberto Valdez, Casandra Ceballos y Mayra Gallegos</b> el denominador es la suma de chequeos transcritos de enero a '+
-    'septiembre según la columna «Transcriptor» de Chequeos médicos (Beto/Casandra/Mayra: 718/692.5/182.5). Los chequeos con '+
-    'atribución conjunta (p. ej. «Beto/Cas») no se contaron en ningún denominador individual, así que su total real podría ser '+
-    'ligeramente mayor.';
+    '<b>Fuente.</b> <i>Inconsistencias internas.xlsx</i> (SharePoint · Documentos/Importante), hoja «Hoja2»: '+
+    '<b>36 registros de enero a noviembre de 2026</b>, todos contados. La columna «Procesar» ya solo viene marcada hasta el '+
+    '18 de agosto, así que se cuentan todas las filas del registro; con eso entran también 3 que antes se habían dejado fuera '+
+    'por no estar confirmadas: <b>Oswaldo Ríos</b> (21 y 23 sep) y <b>Mayra Gallegos</b> (6 oct). '+
+    'Noviembre suma 5 errores: <b>Iván Enríquez</b> (19 y 26 nov ×2), <b>Mónica Anaya</b> (3 nov) y <b>Hugo Tabares</b> (27 nov). '+
+    '<b>Denominadores.</b> Grupo SIO (Hugo, Laura, Mónica, Néstor, Iván, Estefanía): enero–julio con Productividad de '+
+    'Transcripción de SIO, agosto–septiembre con el conteo propio de cada bitácora y <b>octubre–noviembre con SIO + Exa</b> '+
+    '(reportes «Productividad de Transcripción» de SIO y «Study Count» de Exa por usuario; no hay bitácora de noviembre). '+
+    'Octubre: Hugo +279, Mónica +417, Néstor +323, Iván +265, Estefanía +349; noviembre: Hugo +518, Mónica +332, '+
+    'Néstor +348, Iván +252, Estefanía +296. <b>Laura García</b> se queda en enero–septiembre: no hay su conteo total de '+
+    'octubre y en noviembre solo registra 16 estudios en Exa (sin errores nuevos). '+
+    'Grupo Entregas (Samanta, Oswaldo, Heli): «Usuario Recibe Entregas» del export Tiempo promesa — octubre Samanta +2,232 / '+
+    'Oswaldo +938, noviembre +2,015 / +910; Heli sin actividad. '+
+    'Chequeos médicos (Alberto/Beto, Casandra, Mayra): columna «Transcriptor» del reporte de chequeos — octubre +85 / +96 / +91, '+
+    'noviembre +122 / +110 / +95; los chequeos con atribución conjunta (p. ej. «Beto/Cas») no se cuentan en ningún '+
+    'denominador individual. <b>Graciela Cortés</b> sigue con denominador de enero–julio (sin conteo de chequeos a su nombre '+
+    'desde agosto). Al abrir el detalle de cada colaborador se ve también su porcentaje de noviembre por separado.';
 }
 
 /* Incidencias por colaborador · Registro de incidencias.xlsx (SharePoint · Documentos/Importante) */
 const incColabData = [
-  {lg:'monicaac',    name:'Mónica Anaya',        eneAgo:4, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos',       acta:0},
-  {lg:'manuelev',    name:'Iván Enríquez',       eneAgo:1, eneAgoMot:'',                  sep:0, sepMot:'', oct:1, octMot:'Transcripción',       acta:0},
-  {lg:'lauragg',     name:'Laura García',        eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Transcripción', acta:2},
-  {lg:'humbertogp1', name:'Humberto González',   eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos',       acta:0},
-  {lg:'nestorgm',    name:'Néstor González',     eneAgo:1, eneAgoMot:'',                  sep:0, sepMot:'', oct:0, octMot:'',                       acta:0},
-  {lg:'oswaldorm',   name:'Oswaldo Ríos',        eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos',       acta:0},
-  {lg:'gracielacv',  name:'Graciela Cortés',     eneAgo:2, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos',       acta:0},
-  {lg:'sandrama',    name:'Estefanía Martínez',  eneAgo:1, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos',       acta:0},
-  {lg:'anaor',       name:'Ana Ochoa',           eneAgo:1, eneAgoMot:'Error ensobretado', sep:0, sepMot:'', oct:0, octMot:'',                       acta:0}
+  {lg:'monicaac',    name:'Mónica Anaya',        eneAgo:4, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos', nov:0, novMot:'',       acta:0},
+  {lg:'manuelev',    name:'Iván Enríquez',       eneAgo:1, eneAgoMot:'',                  sep:0, sepMot:'', oct:1, octMot:'Transcripción', nov:0, novMot:'',       acta:0},
+  {lg:'lauragg',     name:'Laura García',        eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Transcripción', nov:0, novMot:'', acta:2},
+  {lg:'humbertogp1', name:'Humberto González',   eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos', nov:0, novMot:'',       acta:0},
+  {lg:'nestorgm',    name:'Néstor González',     eneAgo:1, eneAgoMot:'',                  sep:0, sepMot:'', oct:0, octMot:'', nov:0, novMot:'',                       acta:0},
+  {lg:'oswaldorm',   name:'Oswaldo Ríos',        eneAgo:3, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos', nov:0, novMot:'',       acta:0},
+  {lg:'gracielacv',  name:'Graciela Cortés',     eneAgo:2, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos', nov:1, novMot:'',       acta:0},
+  {lg:'sandrama',    name:'Estefanía Martínez',  eneAgo:1, eneAgoMot:'Retardos',          sep:1, sepMot:'Retardos', oct:1, octMot:'Retardos', nov:0, novMot:'',       acta:0},
+  {lg:'anaor',       name:'Ana Ochoa',           eneAgo:1, eneAgoMot:'Error ensobretado', sep:0, sepMot:'', oct:0, octMot:'', nov:0, novMot:'',                       acta:0}
 ];
 function renderIncColab(){
-  const rows=incColabData.map(r=>({...r, tot:r.eneAgo+r.sep+r.oct})).sort((a,b)=>b.tot-a.tot);
+  const rows=incColabData.map(r=>({...r, tot:r.eneAgo+r.sep+r.oct+r.nov})).sort((a,b)=>b.tot-a.tot);
   const max=Math.max(...rows.map(r=>r.tot),1);
   const el=document.getElementById('bars-inc-colab');
   el.innerHTML = rows.map(r=>{
@@ -5096,13 +5083,15 @@ function renderIncColab(){
     const eaW = r.tot? r.eneAgo/r.tot*w : 0;
     const sepW = r.tot? r.sep/r.tot*w : 0;
     const octW = r.tot? r.oct/r.tot*w : 0;
-    const tip = `<b>${r.name}</b> · Enero-junio ${r.eneAgo}${r.eneAgo&&r.eneAgoMot?` (${r.eneAgoMot})`:''} · Septiembre ${r.sep}${r.sep&&r.sepMot?` (${r.sepMot})`:''} · Octubre ${r.oct}${r.oct&&r.octMot?` (${r.octMot})`:''}`+(r.acta?` · Acta administrativa ${r.acta}`:'');
+    const novW = r.tot? r.nov/r.tot*w : 0;
+    const tip = `<b>${r.name}</b> · Enero-junio ${r.eneAgo}${r.eneAgo&&r.eneAgoMot?` (${r.eneAgoMot})`:''} · Septiembre ${r.sep}${r.sep&&r.sepMot?` (${r.sepMot})`:''} · Octubre ${r.oct}${r.oct&&r.octMot?` (${r.octMot})`:''} · Noviembre ${r.nov}${r.nov&&r.novMot?` (${r.novMot})`:''}`+(r.acta?` · Acta administrativa ${r.acta}`:'');
     return `<div class="bar-row" data-tip="${tip}">
       <div class="bar-label">${r.name}</div>
       <div class="bar-track">
         <div class="bar-fill" data-w="${eaW}" style="background:var(--c-serv);position:absolute;left:0"></div>
         <div class="bar-fill" data-w="${sepW}" style="background:var(--c-people);position:absolute;left:${eaW}%"></div>
         <div class="bar-fill" data-w="${octW}" style="background:var(--c-interp);position:absolute;left:${eaW+sepW}%"></div>
+        <div class="bar-fill" data-w="${novW}" style="background:#5c7d97;position:absolute;left:${eaW+sepW+octW}%"></div>
       </div>
       <div class="bar-val">${r.tot}${r.acta?' <span class="pill" style="background:#B4432F;color:#fff;padding:1px 7px;border-radius:9px;font-size:10px;margin-left:3px;vertical-align:1px">Acta</span>':''}</div>
     </div>`;
@@ -5110,16 +5099,17 @@ function renderIncColab(){
   const fills=el.querySelectorAll('.bar-fill');
   if(reduce){ fills.forEach(f=>f.style.width=f.dataset.w+'%'); }
   else { requestAnimationFrame(()=>requestAnimationFrame(()=>{ fills.forEach(f=>f.style.width=f.dataset.w+'%'); })); }
-  const totEA=rows.reduce((a,r)=>a+r.eneAgo,0), totSep=rows.reduce((a,r)=>a+r.sep,0), totOct=rows.reduce((a,r)=>a+r.oct,0), totActa=rows.reduce((a,r)=>a+r.acta,0);
+  const totEA=rows.reduce((a,r)=>a+r.eneAgo,0), totSep=rows.reduce((a,r)=>a+r.sep,0), totOct=rows.reduce((a,r)=>a+r.oct,0), totNov=rows.reduce((a,r)=>a+r.nov,0), totActa=rows.reduce((a,r)=>a+r.acta,0);
   document.getElementById('incc-nota').innerHTML =
     `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:11px;height:11px;border-radius:3px;background:var(--c-serv);display:inline-block"></span>Enero-junio · ${totEA}</span>`+
     `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:11px;height:11px;border-radius:3px;background:var(--c-people);display:inline-block"></span>Septiembre · ${totSep}</span>`+
     `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:11px;height:11px;border-radius:3px;background:var(--c-interp);display:inline-block"></span>Octubre · ${totOct}</span>`+
+    `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:11px;height:11px;border-radius:3px;background:#5c7d97;display:inline-block"></span>Noviembre · ${totNov}</span>`+
     (totActa?`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:#B4432F;display:inline-block"></span>Acta administrativa · ${totActa}</span>`:'')+
-    `<div style="margin-top:8px;color:var(--muted)">Fuente: <i>Registro de incidencias.xlsx</i> (SharePoint · Documentos/Importante). Enero-junio va agrupado como un solo periodo (reetiquetado así en el propio archivo fuente; antes decía "enero-agosto" para el mismo total de 19, sin que cambiaran los números); septiembre y octubre se muestran por separado, igual que en el documento fuente. Laura García suma 2 Actas Administrativas (antes 1) además de sus incidencias de enero-junio y septiembre. En septiembre hubo 6 retardos (Mónica Anaya, Laura García, Humberto González, Oswaldo Ríos, Graciela Cortés y Estefanía Martínez); en octubre hubo 7 incidencias: 5 retardos (Mónica Anaya, Humberto González, Oswaldo Ríos, Graciela Cortés y Estefanía Martínez) y 2 de motivo «Transcripción» (Iván Enríquez y Laura García); el motivo de cada incidencia se muestra en el detalle al pasar el cursor.</div>`;
+    `<div style="margin-top:8px;color:var(--muted)">Fuente: <i>Registro de incidencias.xlsx</i> (SharePoint · Documentos/Importante). Enero-junio va agrupado como un solo periodo (reetiquetado así en el propio archivo fuente; antes decía "enero-agosto" para el mismo total de 19, sin que cambiaran los números); septiembre y octubre se muestran por separado, igual que en el documento fuente. Laura García suma 2 Actas Administrativas (antes 1) además de sus incidencias de enero-junio y septiembre. En septiembre hubo 6 retardos (Mónica Anaya, Laura García, Humberto González, Oswaldo Ríos, Graciela Cortés y Estefanía Martínez); en octubre hubo 7 incidencias: 5 retardos (Mónica Anaya, Humberto González, Oswaldo Ríos, Graciela Cortés y Estefanía Martínez) y 2 de motivo «Transcripción» (Iván Enríquez y Laura García); el motivo de cada incidencia se muestra en el detalle al pasar el cursor. Actualización a noviembre: el archivo ahora agrupa «Enero-Octubre» en una sola columna (totales iguales a la suma de enero-junio, septiembre y octubre que ya se mostraba) y agrega «Noviembre», con <b>1 incidencia: Graciela Cortés</b> (el archivo no trae el motivo); el resto del equipo sin incidencias en noviembre.</div>`;
 }
 
-/* Faltas e incapacidades · RH Reporte de asistencia · Grupo Río (checador, jul–oct 2026) */
+/* Faltas e incapacidades · RH Reporte de asistencia · Grupo Río (checador, jul–oct 2026; nov según registro del área) */
 const faltasData = [
   {emp:'Ana Lidia Ochoa Roman',       tipo:'Falta injustificada', fecha:'01/jul/2026', coment:'Avisó que no se presentó'},
   {emp:'Manuel Ivan Enriquez',        tipo:'Falta injustificada', fecha:'06/jul/2026', coment:'FALTA JUSTIFICADA'},
@@ -5131,7 +5121,10 @@ const faltasData = [
   {emp:'Manuel Ivan Enriquez',        tipo:'Falta injustificada', fecha:'23/sep/2026', coment:'Avisó dolor estomacal fuerte, no se presentó'},
   {emp:'Casandra Ceballos Romero',    tipo:'Falta injustificada', fecha:'24/sep/2026', coment:'Avisó que no se presentaría por enfermedad'},
   {emp:'Monica Anaya',                tipo:'Falta injustificada', fecha:'19/oct/2026', coment:'Avisó que tuvo dolor de cabeza'},
-  {emp:'Manuel Ivan Enriquez',        tipo:'Falta injustificada', fecha:'20/oct/2026', coment:'Avisó que no se presentaría por enfermedad'}
+  {emp:'Manuel Ivan Enriquez',        tipo:'Falta injustificada', fecha:'20/oct/2026', coment:'Avisó que no se presentaría por enfermedad'},
+  {emp:'Manuel Ivan Enriquez',        tipo:'Incapacidad',         fecha:'27/nov/2026', coment:'—'},
+  {emp:'Manuel Ivan Enriquez',        tipo:'Incapacidad',         fecha:'28/nov/2026', coment:'—'},
+  {emp:'Manuel Ivan Enriquez',        tipo:'Incapacidad',         fecha:'30/nov/2026', coment:'—'}
 ];
 function faltasByColab(){
   const byColab={};
@@ -5163,9 +5156,9 @@ function renderFaltasList(){
   else { requestAnimationFrame(()=>requestAnimationFrame(()=>{ fills.forEach(f=>f.style.width=f.dataset.w+'%'); })); }
   const nF=faltasData.filter(r=>r.tipo==='Falta injustificada').length, nI=faltasData.filter(r=>r.tipo==='Incapacidad').length;
   document.getElementById('falt-nota').innerHTML =
-    `<b>${nF}</b> falta${nF===1?'':'s'} injustificada${nF===1?'':'s'} y <b>${nI}</b> incapacidad${nI===1?'':'es'} registrada${nI===1?'':'s'} en julio–octubre 2026, de los 15 colaboradores del equipo de Transcripción. `+
-    `Fuente: <i>RH Reporte de asistencia · Grupo Río</i> (checador, 01 jul – 31 oct 2026, tabla «Vacaciones y permisos» de cada colaborador). Se excluyen descansos, vacaciones, permisos y cambios de horario. `+
-    `El comentario de Manuel Ivan Enríquez en julio («FALTA JUSTIFICADA») se muestra tal cual lo registró RH, aunque contradice la etiqueta «Falta injustificada» del tipo de permiso. En agosto hubo 2 faltas injustificadas: <b>Alberto Valdez</b> (6 ago, malestar estomacal) e <b>Iván Enríquez</b> (13 ago, infección de estómago). En septiembre hubo otras 2: <b>Iván Enríquez</b> (23 sep, avisó dolor estomacal fuerte) y <b>Casandra Ceballos</b> (24 sep, avisó que no se presentaría por enfermedad). En octubre hubo 2 más: <b>Mónica Anaya</b> (19 oct, avisó que tuvo dolor de cabeza) e <b>Iván Enríquez</b> (20 oct, avisó que no se presentaría por enfermedad).`;
+    `<b>${nF}</b> falta${nF===1?'':'s'} injustificada${nF===1?'':'s'} y <b>${nI}</b> incapacidad${nI===1?'':'es'} registrada${nI===1?'':'s'} en julio–noviembre 2026, de los 15 colaboradores del equipo de Transcripción. `+
+    `Fuente: <i>RH Reporte de asistencia · Grupo Río</i> (checador, 01 jul – 31 oct 2026, tabla «Vacaciones y permisos» de cada colaborador; noviembre según el registro enviado por el área). Se excluyen descansos, vacaciones, permisos y cambios de horario. `+
+    `El comentario de Manuel Ivan Enríquez en julio («FALTA JUSTIFICADA») se muestra tal cual lo registró RH, aunque contradice la etiqueta «Falta injustificada» del tipo de permiso. En agosto hubo 2 faltas injustificadas: <b>Alberto Valdez</b> (6 ago, malestar estomacal) e <b>Iván Enríquez</b> (13 ago, infección de estómago). En septiembre hubo otras 2: <b>Iván Enríquez</b> (23 sep, avisó dolor estomacal fuerte) y <b>Casandra Ceballos</b> (24 sep, avisó que no se presentaría por enfermedad). En octubre hubo 2 más: <b>Mónica Anaya</b> (19 oct, avisó que tuvo dolor de cabeza) e <b>Iván Enríquez</b> (20 oct, avisó que no se presentaría por enfermedad). En noviembre el único registro es la <b>incapacidad de Iván Enríquez</b> (27, 28 y 30 nov); el resto del equipo sin faltas ni incapacidades.`;
 }
 function renderFaltDetail(name){
   const recs=faltasData.filter(r=>r.emp===name); if(!recs.length) return;
@@ -5176,7 +5169,7 @@ function renderFaltDetail(name){
   ).join('');
   document.getElementById('falt-detail').innerHTML =
     `<div class="eff-detail-head">
-       <div><b>${name}</b> · ${recs.length} registro${recs.length===1?'':'s'} en julio–octubre 2026</div>
+       <div><b>${name}</b> · ${recs.length} registro${recs.length===1?'':'s'} en julio–noviembre 2026</div>
        <button class="inc-close" id="falt-detail-close" type="button" aria-label="Ocultar detalle">Ocultar ▴</button>
      </div>
      <div class="eff-err-list">${items}</div>
@@ -5197,7 +5190,8 @@ const effDetalle = {
     {f:'08 ene 2026', px:'Rocha Conchas Miguel',            t:'Error ortográfico',     m:'ene'},
     {f:'25 mar 2026', px:'Santiago Trujillo Ma Esperanza',  t:'Error ortográfico',     m:'mar'},
     {f:'22 jun 2026', px:'Bernache Benavides María Cristina',t:'Error en RM 1,5 / 3,0', m:'jun'},
-    {f:'07 ago 2026', px:'Díaz García Ma Paz',              t:'Error de transcripción', m:'ago'}
+    {f:'07 ago 2026', px:'Díaz García Ma Paz',              t:'Error de transcripción', m:'ago'},
+    {f:'27 nov 2026', px:'', t:'Error de RM 1,5 / 3,0', m:'nov'}
   ],
   'lauragg':[
     {f:'21 abr 2026', px:'Delgadillo Hinojosa Ramiro',      t:'Omite dato de mCi',      m:'abr'},
@@ -5209,7 +5203,8 @@ const effDetalle = {
   ],
   'monicaac':[
     {f:'02 abr 2026', px:'Guerra González Najib Raúl',      t:'Error de médico intérprete', m:'abr'},
-    {f:'11 sep 2026', px:'Ramos Villaseñor Brenda Guadalupe', t:'Se añade palabra después de punto final', m:'sep'}
+    {f:'11 sep 2026', px:'Ramos Villaseñor Brenda Guadalupe', t:'Se añade palabra después de punto final', m:'sep'},
+    {f:'03 nov 2026', px:'', t:'Se unifica párrafo de próstata y columna', m:'nov'}
   ],
   'nestorgm':[
     {f:'01 abr 2026', px:'Yanes Quintana Alberto Antonio',  t:'Error en interpretación', m:'abr'}
@@ -5217,7 +5212,10 @@ const effDetalle = {
   'manuelev':[
     {f:'09 ene 2026', px:'Gascón Carranza Simona Elizabeth', t:'Error ortográfico',     m:'ene'},
     {f:'01 jul 2026', px:'Ortega Moreno Aurelia',           t:'Error en interpretación', m:'jul'},
-    {f:'14 sep 2026', px:'Villalobos Cobos Sandra Guadalupe', t:'Error de RM 1,5 / 3,0', m:'sep'}
+    {f:'14 sep 2026', px:'Villalobos Cobos Sandra Guadalupe', t:'Error de RM 1,5 / 3,0', m:'sep'},
+    {f:'19 nov 2026', px:'', t:'Deja errores de subrayado y signos de interrogación', m:'nov'},
+    {f:'26 nov 2026', px:'', t:'Error de transcripción', m:'nov'},
+    {f:'26 nov 2026', px:'', t:'Error de transcripción', m:'nov'}
   ],
   'sandrama':[
     {f:'03 jun 2026', px:'Mn 43964',                        t:'Error en interpretación', m:'jun'},
@@ -5234,7 +5232,9 @@ const effDetalle = {
     {f:'11 mar 2026', px:'Araujo Silva José Emilio',        t:'Datos incorrectos en orden de servicio', m:'mar'},
     {f:'27 jul 2026', px:'Hernández Toscano Ma del Refugio', t:'Omite disco en estudio', m:'jul'},
     {f:'27 jul 2026', px:'Valencia Vázquez Oscar Ernesto',  t:'Faltó firma de gammagrama', m:'jul'},
-    {f:'08 sep 2026', px:'Ramírez Campa Alexa',             t:'Pasa estudio con médico incorrecto', m:'sep'}
+    {f:'08 sep 2026', px:'Ramírez Campa Alexa',             t:'Pasa estudio con médico incorrecto', m:'sep'},
+    {f:'21 sep 2026', px:'', t:'Se pasa Secsal como particular', m:'sep'},
+    {f:'23 sep 2026', px:'', t:'Estudio con sexo incorrecto', m:'sep'}
   ],
   'Perez Rodriguez Heli Janette':[
     {f:'23 mar 2026', px:'Martínez Martínez Diana Noemi',   t:'Error en etiqueta',      m:'mar'}
@@ -5244,7 +5244,9 @@ const effDetalle = {
     {f:'20 abr 2026', px:'N/a',                             t:'Pone Birads en lugar de Tirads', m:'abr'}
   ],
   'casandracr':[],
-  'mayrage':[]
+  'mayrage':[
+    {f:'06 oct 2026', px:'', t:'Se guarda estudio con otro internista', m:'oct'}
+  ]
 };
 const EFF_MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 let effOpenLg = null;
@@ -5276,7 +5278,7 @@ function renderEffDetail(lg){
        <button class="inc-close" id="eff-detail-close" type="button" aria-label="Ocultar detalle">Ocultar ▴</button>
      </div>
      <div class="eff-err-list">${items}</div>
-     <div class="line-note" style="margin-top:10px">Fuente incidencias: <i>Registro de incidencias.xlsx</i> · «Hoja2». Denominador ${periodo} (${r.f==='Entregas'?'«Usuario Recibe Entregas» del export Tiempo promesa':r.f==='SIO'?'Productividad de Transcripción':'columna «Transcriptor» de Chequeos médicos'}${cut>=9?', agosto y septiembre completos':', agosto y septiembre pendientes'}).</div>`;
+     <div class="line-note" style="margin-top:10px">Fuente: <i>Inconsistencias internas.xlsx</i> · «Hoja2». Denominador ${periodo} (${r.f==='Entregas'?'«Usuario Recibe Entregas» del export Tiempo promesa':r.f==='SIO'?'Productividad de Transcripción; octubre y noviembre = SIO + Exa':'columna «Transcriptor» de Chequeos médicos'}${cut>=11?'':cut>=9?'; sin conteo de octubre y noviembre':'; agosto a noviembre pendientes'}).${r.dN?` Solo noviembre: ${r.eN} error${r.eN===1?'':'es'} en ${fmt(r.dN)} estudios = <b>${((1-r.eN/r.dN)*100).toFixed(2)}%</b>.`:''}</div>`;
   document.getElementById('eff-detail-close').onclick = ()=>setEffDetail(null);
 }
 function setEffDetail(lg){
