@@ -23,6 +23,7 @@
   --ref:#AEB8C5; --ref-ink:#7A8594;
   --ok:#2E7550; --ok-soft:#E5F1EA; --warn:#B7791F; --warn-soft:#F8EEDC; --bad:#B4432F; --bad-soft:#F8E6E2;
   --c1:#1F5FA8; --c2:#2BA3A0; --c3:#8A6BBE; --o1:#6A9BD8; --o2:#3B78C2; --o3:#15233A;
+  --hm1:#EE9A5C; --hm2:#EFCB58; --hm3:#CBE7D5; --hm4:#6AB088;
   --shadow:0 1px 2px rgba(16,28,46,.04),0 4px 16px rgba(16,28,46,.05);
   --r:14px;
 }
@@ -34,6 +35,7 @@
   --ref:#56657B; --ref-ink:#8C98A8;
   --ok:#5FA383; --ok-soft:#163327; --warn:#E0A54A; --warn-soft:#3A2C14; --bad:#E07A5F; --bad-soft:#3B1F1A;
   --c1:#4A8FDB; --c2:#00A888; --c3:#9887EF; --o1:#9DC0EA; --o2:#5B8FD0; --o3:#2F6FC0;
+  --hm1:#A0531F; --hm2:#7C6A1C; --hm3:#2A4A3C; --hm4:#2A7A54;
   --shadow:none;
 }}
 :root[data-theme="dark"]{
@@ -44,6 +46,7 @@
   --ref:#56657B; --ref-ink:#8C98A8;
   --ok:#5FA383; --ok-soft:#163327; --warn:#E0A54A; --warn-soft:#3A2C14; --bad:#E07A5F; --bad-soft:#3B1F1A;
   --c1:#4A8FDB; --c2:#00A888; --c3:#9887EF; --o1:#9DC0EA; --o2:#5B8FD0; --o3:#2F6FC0;
+  --hm1:#A0531F; --hm2:#7C6A1C; --hm3:#2A4A3C; --hm4:#2A7A54;
   --shadow:none;
 }
 *{box-sizing:border-box}
@@ -615,10 +618,10 @@ function volEff(el,W,o){
     hr.addEventListener('mousemove',ev=>tipShow(`<b>${esc(r.d)}</b><br>Noviembre 2026: <b>${fmt(r.nov)}</b> estudios<br>Noviembre 2025: ${fmt(r.nov25)} (${relTxt(d)})`+(r.ef!=null?`<br>Efectividad: <b>${pc(r.ef)}</b> (octubre ${pc(r.efOct)})`:''),ev)); hr.addEventListener('mouseleave',tipHide); });
 }
 
-/* Matriz mensual (departamento × mes). Efectividad: solo se colorean los meses bajo la meta,
-   con tres intensidades; volumen: un solo tono, intensidad relativa al mes más alto de cada fila. */
+/* Matriz mensual (departamento × mes). Efectividad: cuatro rangos (naranja < 94, amarillo 94–95.9,
+   verde claro 96–97.9, verde fuerte ≥ 98 = meta); volumen: un solo tono, intensidad relativa al mes más alto de cada fila. */
 const avgEf=a=>{ const v=a.filter(x=>x!=null); return v.length?+(v.reduce((s,x)=>s+x,0)/v.length).toFixed(1):null; };
-const EVO_BINS=[{lo:97,op:.16,t:'97 – 97.9%'},{lo:95,op:.32,t:'95 – 96.9%'},{lo:-1,op:.52,t:'Menos de 95%'}];
+const EVO_BINS=[{lo:98,c:'var(--hm4)',t:'98% o más (meta)'},{lo:96,c:'var(--hm3)',t:'96 – 97.9%'},{lo:94,c:'var(--hm2)',t:'94 – 95.9%'},{lo:-Infinity,c:'var(--hm1)',t:'93.9% o menos'}];
 function evoMatrix(el,W,o){
   const Wd=Math.max(W,780), rows=o.rows, n=o.months.length, labelW=Math.min(180,Wd*.2), dW=84, sW=92, gap=2, cellH=28, rowH=cellH+gap, padT=24, sepH=10;
   const cellW=(Wd-labelW-dW-sW-12-gap*(n-1))/n, cx=i=>labelW+i*(cellW+gap), xD=labelW+n*(cellW+gap)+12, xS=xD+dW;
@@ -631,7 +634,7 @@ function evoMatrix(el,W,o){
     T(svg,0,cy+4.5,fit(r.d,labelW-14,13.5),{fill:'var(--ink)','font-size':13.5,'font-weight':tot?600:400});
     vals.forEach((v,i)=>{ let fill='var(--surface-2)', op=1, txt, w=tot?600:500;
       if(v==null){ txt='·'; }
-      else if(o.mode==='ef'){ txt=v>=99.95?'100':fmt(v,1); if(v<o.target){ const b=EVO_BINS.find(b=>v>=b.lo); fill='var(--bad)'; op=b.op; w=600; } }
+      else if(o.mode==='ef'){ txt=v>=99.95?'100':fmt(v,1); fill=EVO_BINS.find(b=>v>=b.lo).c; if(v<o.target) w=600; }
       else { txt=fmt(v); fill='var(--accent)'; op=.06+.6*(v/rmax); }
       const c=S('rect',{x:cx(i),y,width:cellW,height:cellH,rx:4,fill,'fill-opacity':op},svg);
       if(i===n-1) S('rect',{x:cx(i)+.5,y:y+.5,width:cellW-1,height:cellH-1,rx:4,fill:'none',stroke:'var(--ink-2)','stroke-opacity':.35},svg);
@@ -842,8 +845,8 @@ function build(){
   const EV=V.evo, evRows=[EV.total,...EV.rows], evM=MESC.slice(0,11); let evMode='ef';
   function evoText(){
     if(evMode==='ef'){
-      $('#v-evo-sub').textContent='% entregado a tiempo por mes · meta 98% · solo se colorean los meses bajo la meta · promedio = media de los meses';
-      $('#v-evo-leg').innerHTML=`<span><i class="sq" style="background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)"></i>98% o más (meta)</span>`+EVO_BINS.map(b=>`<span><i class="sq" style="background:color-mix(in srgb,var(--bad) ${b.op*100}%,var(--surface))"></i>${b.t}</span>`).join('')+`<span>▲▼ cambio contra octubre</span>`;
+      $('#v-evo-sub').textContent='% entregado a tiempo por mes · meta 98% · promedio = media de los meses';
+      $('#v-evo-leg').innerHTML=[...EVO_BINS].reverse().map(b=>`<span><i class="sq" style="background:${b.c}"></i>${b.t}</span>`).join('')+`<span>▲▼ cambio contra octubre</span>`;
       const bajo=EV.rows.filter(r=>r.ef[10]!=null&&r.ef[10]<98).sort((a,b)=>a.ef[10]-b.ef[10]);
       const cron=EV.rows.map(r=>({d:r.d,k:r.ef.filter(v=>v!=null&&v<98).length,m:r.ef.filter(v=>v!=null).length})).filter(r=>r.k>=6).sort((a,b)=>b.k-a.k);
       const sobre=EV.rows.filter(r=>r.ef.every(v=>v==null||v>=98)).map(r=>r.d);
